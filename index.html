@@ -155,7 +155,7 @@
   .seg { display: flex; gap: 6px; padding: 5px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); margin-bottom: 18px; }
   .seg button { flex: 1; appearance: none; border: 0; background: transparent; color: var(--muted); font: inherit; font-size: 14px; font-weight: 900; padding: 10px 6px; border-radius: 999px; cursor: pointer; }
   .seg button.on { background: linear-gradient(90deg, var(--pink), var(--peach)); color: #2a0b1c; }
-  .note .x { color: #8a5b72; border-color: rgba(42,11,28,.15); }
+  .note .x { color: #8a5b72; border-color: rgba(42,11,28,.15); } .replies { padding: 8px 6px 0; display: grid; gap: 6px; } .reply { position: relative; background: rgba(255,111,164,.14); border-radius: 14px; padding: 8px 30px 8px 10px; font-size: 15px; line-height: 1.4; overflow-wrap: anywhere; } .reply.skye { background: rgba(122,108,255,.14); } .reply b { font-weight: 900; } .rx { position: absolute; right: 6px; top: 5px; border: 0; background: transparent; color: #8a5b72; font: inherit; font-weight: 900; font-size: 13px; cursor: pointer; padding: 4px; } .rbtn { justify-self: start; border: 0; background: transparent; color: #b0467a; font: inherit; font-size: 14px; font-weight: 900; padding: 6px 2px; cursor: pointer; } .rform { display: flex; gap: 6px; align-items: center; } .rform .fld { margin: 0; color: #2a0b1c; background: #fff; border-color: rgba(42,11,28,.18); } .rform .btn.sm { flex: none; } .x.on { background: linear-gradient(90deg, var(--pink), var(--peach)); color: #2a0b1c; border-color: transparent; } .wish { flex-wrap: wrap; } .wish .body { min-width: 55%; } .wish.both .t { color: var(--yellow); }
   .nav { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(env(safe-area-inset-bottom) + 14px);
     width: calc(100% - 36px); max-width: 404px; display: flex; gap: 4px; padding: 6px; border-radius: 999px;
     background: rgba(20,10,31,.85); border: 1px solid var(--line); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); z-index: 3; }
@@ -197,7 +197,7 @@
   <button data-go="feed">Feed</button>
   <button data-go="voice">Voice</button>
   <button data-go="us">Us</button>
-  <button data-go="notes">Notes</button>
+  <button data-go="notes">Notes</button> <button data-go="wanna">Wanna</button>
 </nav>
 <div class="toast" id="toast"></div>
 
@@ -295,11 +295,11 @@ const FIREBASE_CONFIG = {
     "Give them a nickname they've never heard. Use it all day.",
   ];
   const BINGO_DEFAULTS = [
-    "Picnic", "Sunrise together", "Cook dinner together", "Thrift date", "Movie marathon",
-    "Ferry ride", "Arcade", "Build a fort", "New restaurant", "Stargazing",
-    "Bake something", "Mini golf", "Matching outfits", "Farmers market", "Paint each other",
-    "Ice skating", "Bookstore date", "Karaoke", "Photo booth", "Beach day",
-    "Game night", "Sunset walk", "Breakfast in bed", "Road trip", "Write each other letters",
+    "Make out in the car", "Shower together", "Slow dance in the kitchen", "Wear only my shirt", "Blindfold kiss",
+    "Massage, no time limit", "Whisper what you want", "Fall asleep tangled up", "Kiss somewhere new", "Leave a hickey",
+    "Skinny dip", "Flirt over text all day", "Candlelit bath", "Lingerie surprise", "Strip tease",
+    "Kiss in the rain", "Spicy truth or dare", "Ice cube game", "Hot tub night", "Pinned against a wall",
+    "Matching underwear", "Stay in bed all day", "Role play night", "Breakfast in bed, no clothes", "Mirror pic together",
   ];
   const KINDS = {
     openwhen:   { e: "💌", label: "Open When note" },
@@ -381,7 +381,7 @@ const FIREBASE_CONFIG = {
   let db = null;
   let me = null;
   let posts = [], crowns = [];
-  let songs = [], dares = [], voice = [], countdowns = [], bingo = [], scores = [], moments = [];
+  let songs = [], dares = [], voice = [], countdowns = [], bingo = [], scores = [], moments = []; let replies = []; const replyOpen = new Set(); let wishes = []; let wishFilter = "all";
   let screen = "boot";
   let stream = null;
   let windowOpenedAt = 0;
@@ -421,7 +421,7 @@ const FIREBASE_CONFIG = {
     sub("countdowns", (v) => { countdowns = v; });
     sub("bingo", (v) => { bingo = v; });
     sub("scores", (v) => { scores = v; });
-    sub("moments", (v) => { moments = v; });
+    sub("moments", (v) => { moments = v; }); sub("replies", (v) => { replies = v; }); sub("wishes", (v) => { wishes = v; });
     refreshIfVisible();
   }
   function goLocal() {
@@ -495,7 +495,7 @@ const FIREBASE_CONFIG = {
     else if (screen === "feed") renderFeed();
     else if (screen === "voice") renderVoice();
     else if (screen === "us") renderUs();
-    else if (screen === "notes") renderNotes();
+    else if (screen === "notes") renderNotes(); else if (screen === "wanna") renderWishes();
     else return;
     window.scrollTo(0, y);
   }
@@ -513,7 +513,7 @@ const FIREBASE_CONFIG = {
     if (go === "feed") renderFeed();
     else if (go === "voice") renderVoice();
     else if (go === "us") renderUs();
-    else if (go === "notes") renderNotes();
+    else if (go === "notes") renderNotes(); else if (go === "wanna") renderWishes();
     else renderHome();
     window.scrollTo(0, 0);
   });
@@ -953,7 +953,7 @@ const FIREBASE_CONFIG = {
 
   function bingoCells() {
     const byIdx = {};
-    for (const b of bingo) if (typeof b.i === "number") byIdx[b.i] = b;
+    for (const b of bingo) if (typeof b.i === "number" && b.set === "spicy") byIdx[b.i] = b;
     return BINGO_DEFAULTS.map((t, i) => ({ i, text: str(byIdx[i] && byIdx[i].text, 40) || t, done: !!(byIdx[i] && byIdx[i].done) }));
   }
   function bingoLines(cells) {
@@ -967,7 +967,7 @@ const FIREBASE_CONFIG = {
     const cells = bingoCells();
     const doneN = cells.filter((c) => c.done).length;
     const lines = bingoLines(cells);
-    const save = (c, patch) => db.doc("bingo/c" + c.i).set(Object.assign({ i: c.i, text: c.text, done: c.done }, patch, { at: Date.now() }))
+    const save = (c, patch) => db.doc("bingo/s" + c.i).set(Object.assign({ i: c.i, set: "spicy", text: c.text, done: c.done }, patch, { at: Date.now() }))
       .catch(() => toast("Couldn't save. Try again."));
     const editor = bingoEdit && bingoSel >= 0 ? (() => {
       const c = cells[bingoSel];
@@ -983,7 +983,7 @@ const FIREBASE_CONFIG = {
     })() : null;
     return h("div", { class: "card" },
       h("div", { class: "row" },
-        h("div", { class: "grow lbl", style: "margin:0" }, "🎲 Date bingo"),
+        h("div", { class: "grow lbl", style: "margin:0" }, "🌶️ Spicy bingo"),
         h("button", { class: "x", onclick: () => { bingoEdit = !bingoEdit; bingoSel = -1; clearDraft("bText"); renderUs(); } }, bingoEdit ? "Done" : "Edit")),
       h("p", { class: "sub" }, bingoEdit ? "Tap a square to change it." : `${doneN}/25 done · ${lines} bingo${lines === 1 ? "" : "s"}. Tap a square when you've done it.`),
       h("div", { class: "bingo" }, cells.map((c) => h("button", {
@@ -991,7 +991,7 @@ const FIREBASE_CONFIG = {
         onclick: () => {
           if (bingoEdit) { bingoSel = c.i; clearDraft("bText"); renderUs(); return; }
           save(c, { done: !c.done });
-          if (!c.done) toast("💗 " + c.text);
+          if (!c.done) toast("🌶️ " + c.text);
         } }, c.text))),
       editor);
   }
@@ -1033,7 +1033,7 @@ const FIREBASE_CONFIG = {
         } }, "✕")))) : null);
   }
 
-  // ----- Notes tab -----
+  function renderWishes() { screen = "wanna"; setNav("wanna"); if (mode !== "shared") return show(header(), needLive()); const wantsOf = (w) => Array.isArray(w.wants) ? w.wants : []; const both = (w) => wantsOf(w).length >= 2; const list = wishes.filter((w) => w && w.id && w.text); const shown = list.filter((w) => wishFilter === "done" ? w.done : wishFilter === "both" ? both(w) && !w.done : !w.done).sort((a, b) => (Number(both(b)) - Number(both(a))) || (b.at || 0) - (a.at || 0)); const counts = { all: list.filter((w) => !w.done).length, both: list.filter((w) => both(w) && !w.done).length, done: list.filter((w) => w.done).length }; const row = (w) => { const mine = wantsOf(w).includes(me.id); return h("div", { class: "item wish" + (both(w) ? " both" : "") }, h("div", { class: "ic" }, w.kind === "spicy" ? "🌶️" : "💗"), h("div", { class: "body" }, h("div", { class: "t" }, str(w.text, 140)), h("div", { class: "sub" }, (both(w) ? "💞 you both want this" : "added by " + (str(w.name, 20).toLowerCase() || "them")) + (w.done ? " · done ✓" : ""))), w.done ? null : h("button", { class: "x" + (mine ? " on" : ""), onclick: () => db.doc("wishes/" + safeKey(w.id)).update({ wants: mine ? wantsOf(w).filter((x) => x !== me.id) : wantsOf(w).concat(me.id) }).catch(() => toast("Couldn't save.")) }, mine ? "✓ me" : "me too"), both(w) && !w.done ? h("button", { class: "x", onclick: () => db.doc("wishes/" + safeKey(w.id)).update({ done: true, doneAt: Date.now() }).catch(() => toast("Couldn't save.")) }, "did it") : null, w.userId === me.id ? h("button", { class: "x", "aria-label": "Delete", onclick: (e) => { const b = e.currentTarget; if (b.dataset.sure !== "1") { b.dataset.sure = "1"; b.textContent = "Delete?"; return; } db.doc("wishes/" + safeKey(w.id)).delete().catch(() => toast("Couldn't delete.")); } }, "✕") : null); }; if (!draft.wKind) draft.wKind = "cute"; show(header(), h("h2", { style: "margin-bottom:4px" }, "things we wanna do 💭"), h("p", { class: "muted", style: "margin-bottom:16px" }, "add anything. tap me too if you want it too. if you both want it, it floats to the top 💞"), h("div", { class: "card" }, h("form", { onsubmit: async (e) => { e.preventDefault(); const t = (draft.wText || "").trim(); if (!t) return toast("Write something first."); const id = newId(); try { await db.doc("wishes/" + id).set({ id, text: t.slice(0, 140), kind: draft.wKind === "spicy" ? "spicy" : "cute", userId: me.id, name: me.name, wants: [me.id], done: false, at: Date.now() }); clearDraft("wText"); toast("Added 💭"); renderWishes(); } catch { toast("Couldn't save. Try again."); } } }, fld("input", "wText", { type: "text", placeholder: "something we should do…", maxlength: "140" }), h("div", { class: "seg", style: "margin-bottom:10px" }, [["cute", "💗 cute"], ["spicy", "🌶️ spicy"]].map(([k, t]) => h("button", { type: "button", class: draft.wKind === k ? "on" : "", onclick: () => { draft.wKind = k; renderWishes(); } }, t))), h("button", { class: "btn", type: "submit" }, "Add it"))), h("div", { class: "seg" }, [["all", "All · " + counts.all], ["both", "Both 💞 · " + counts.both], ["done", "Done · " + counts.done]].map(([k, t]) => h("button", { class: wishFilter === k ? "on" : "", onclick: () => { wishFilter = k; renderWishes(); } }, t))), h("div", { class: "card" }, shown.length ? shown.map(row) : h("p", { class: "muted" }, wishFilter === "both" ? "nothing you both want yet. go tap me too 👀" : wishFilter === "done" ? "nothing done yet" : "nothing here yet. add the first one 💭"))); } // ----- Notes tab -----
   const SEED_NOTES = [
     { id: "day1208", day: "Dec 8", text: "my day was good baby girl 🥰 i woke up and had a croissant from a cafe 🥐☕ then went to the library where me and my friend took a nap 😴😴 and then when we woke up there was a entire class happening 😭😭 like a whole lecture just going on around us lol then we went to our friends dorm then went to my econ lecture 📈 then went to his calc lecture then went home and had dinner 🍝 then went to go study till 830 📚 and i was thinking about my bunny the whole time 🐰🥺 i miss you so much princess 🥰👍❤️❤️❤️🥺🥺🥺😕" },
     { id: "m01", img: "moments/m01.jpg", text: "this is me when i dont get to see you baby 😕😕 literally pouting till i get to hug my good bunny again 🐰🥺❤️" },
@@ -1062,7 +1062,7 @@ const FIREBASE_CONFIG = {
       img.src = url;
     });
   }
-  let notesFilter = "all";
+  let notesFilter = "all"; function withReplies(el, n) { const rs = replies.filter((r) => r && r.noteId === String(n.id)).sort((a, b) => (a.at || 0) - (b.at || 0)); const box = h("div", { class: "replies" }, rs.map((r) => h("div", { class: "reply" + (isMilesPost(r) ? "" : " skye") }, h("b", {}, (str(r.name, 20).toLowerCase() || "them") + ": "), str(r.text, 500), r.userId === me.id ? h("button", { class: "rx", "aria-label": "Delete reply", onclick: () => db.doc("replies/" + safeKey(r.id)).delete().catch(() => toast("Couldn't delete.")) }, "✕") : null))); if (mode === "shared") { const key = "r_" + n.id; if (replyOpen.has(n.id)) { box.append(h("form", { class: "rform", onsubmit: async (e) => { e.preventDefault(); const t = (draft[key] || "").trim(); if (!t) return; const id = newId(); try { await db.doc("replies/" + id).set({ id, noteId: String(n.id), text: t.slice(0, 500), userId: me.id, name: me.name, at: Date.now() }); clearDraft(key); replyOpen.delete(n.id); renderNotes(); } catch { toast("Couldn't send. Try again."); } } }, fld("input", key, { type: "text", placeholder: "reply…", maxlength: "500" }), h("button", { class: "btn sm", type: "submit" }, "Send"))); } else { box.append(h("button", { class: "rbtn", onclick: () => { replyOpen.add(n.id); renderNotes(); const i = document.querySelector(".rform input"); if (i) i.focus(); } }, "💬 reply")); } } el.append(box); return el; }
   const isMilesPost = (n) => /^miles/i.test(str(n.name, 30).trim());
   function renderNotes() {
     screen = "notes"; setNav("notes");
@@ -1113,8 +1113,8 @@ const FIREBASE_CONFIG = {
           h("button", { class: notesFilter === k ? "on" : "", onclick: () => { notesFilter = k; renderNotes(); } }, t))),
       addForm,
       h("div", {},
-        notesFilter !== "miles" ? live.filter((n) => notesFilter === "all" || !isMilesPost(n)).map((n) => noteEl(n, false)) : live.filter(isMilesPost).map((n) => noteEl(n, false)),
-        notesFilter !== "skye" ? SEED_NOTES.map((n) => noteEl(n, true)) : null,
+        notesFilter !== "miles" ? live.filter((n) => notesFilter === "all" || !isMilesPost(n)).map((n) => withReplies(noteEl(n, false), n)) : live.filter(isMilesPost).map((n) => withReplies(noteEl(n, false), n)),
+        notesFilter !== "skye" ? SEED_NOTES.map((n) => withReplies(noteEl(n, true), n)) : null,
         notesFilter === "skye" && !skyeN ? h("div", { class: "card empty" }, h("div", { class: "big" }, "🐰"), h("p", { class: "muted" }, "nothing from skye yet")) : null));
   }
 
