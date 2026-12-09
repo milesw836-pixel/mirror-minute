@@ -3,10 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#000000">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>Mirror Minute</title>
+<meta name="theme-color" content="#140a1f">
+<title>For My Baby Girl</title>
+<meta name="claude:search" content="For My Baby Girl is a private couples app. It has a daily BeReal-style photo prompt with 60 seconds and no retakes, a song of the day, a daily dare and nightly story chapters. Voice notes include open-when messages, a goodnight button and a compliment jar. A shared tab holds countdowns, a date-idea bingo board and a who's-right scoreboard. A notes tab holds photos with little handwritten-style messages.">
 <style>
   :root {
     --bg1: #1d0b2e; --bg2: #0f0816;
@@ -15,22 +14,23 @@
     --card: rgba(255,255,255,.06); --line: rgba(255,255,255,.09);
     --r: 26px;
   }
-  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  * { box-sizing: border-box; margin: 0; padding: 0; min-width: 0; }
   html, body { min-height: 100%; }
   body {
     background: radial-gradient(120% 70% at 50% -10%, #3b1450 0%, var(--bg1) 35%, var(--bg2) 100%) fixed;
     color: var(--ink);
     font-family: ui-rounded, "SF Pro Rounded", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
-    -webkit-font-smoothing: antialiased;
+    -webkit-font-smoothing: antialiased; overflow-x: clip;
   }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
   #app { min-height: 100vh; max-width: 440px; margin: 0 auto; display: flex; flex-direction: column;
     padding: calc(env(safe-area-inset-top) + 18px) 18px calc(env(safe-area-inset-bottom) + 92px); }
 
-  .brand { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+  .brand { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; gap: 10px; }
   .logo { font-size: 22px; font-weight: 900; letter-spacing: -.4px;
     background: linear-gradient(90deg, var(--pink), var(--peach), var(--yellow));
     -webkit-background-clip: text; background-clip: text; color: transparent; }
-  .chip { font-size: 12px; font-weight: 800; letter-spacing: .4px; color: var(--muted);
+  .chip { font-size: 12px; font-weight: 800; letter-spacing: .4px; color: var(--muted); white-space: nowrap;
     background: var(--card); border: 1px solid var(--line); padding: 7px 12px; border-radius: 999px; }
   .chip.live { color: var(--yellow); }
 
@@ -43,106 +43,151 @@
   .sticker .foot { font-size: 13px; font-weight: 700; margin-top: 14px; opacity: .8; }
 
   .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: 18px; margin-bottom: 16px; }
+  .card h3 { font-size: 18px; font-weight: 900; margin-bottom: 4px; }
+  .card .lbl { font-size: 12px; font-weight: 900; color: var(--peach); margin-bottom: 8px; }
   h2 { font-size: 22px; font-weight: 900; letter-spacing: -.3px; }
   p.muted, .muted { color: var(--muted); font-size: 14px; line-height: 1.5; }
   .small { font-size: 12px; color: var(--muted); text-align: center; margin: 10px 0; }
+  .big-line { font-size: 20px; font-weight: 900; line-height: 1.2; margin: 6px 0 12px; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .row > .grow { flex: 1; }
+  .sep { height: 1px; background: var(--line); margin: 14px 0; }
 
   .btn { appearance: none; border: 0; cursor: pointer; width: 100%; display: block; border-radius: 999px; padding: 17px 20px;
     font-size: 17px; font-weight: 900; color: #2a0b1c; background: linear-gradient(90deg, var(--pink), var(--peach));
-    box-shadow: 0 10px 26px rgba(255,111,164,.3); }
+    box-shadow: 0 10px 26px rgba(255,111,164,.3); font-family: inherit; }
   .btn:active { transform: scale(.98); }
   .btn.ghost { background: var(--card); color: var(--ink); box-shadow: none; border: 1px solid var(--line); }
   .btn:disabled { opacity: .45; cursor: default; }
+  .btn.sm { width: auto; display: inline-block; padding: 10px 16px; font-size: 14px; box-shadow: none; }
+  .x { appearance: none; border: 1px solid var(--line); background: transparent; color: var(--muted); border-radius: 999px;
+    min-width: 36px; height: 36px; font-size: 14px; font-weight: 900; cursor: pointer; padding: 0 10px; font-family: inherit; }
 
   input[type=text] { width: 100%; padding: 17px 18px; border-radius: 999px; border: 1px solid var(--line);
     background: rgba(255,255,255,.05); color: var(--ink); font-size: 17px; margin: 18px 0 14px; outline: none; }
   input[type=text]:focus { border-color: var(--pink); }
+  input.fld, textarea.fld, select.fld { width: 100%; display: block; margin: 0 0 10px; padding: 13px 16px; border-radius: 16px;
+    border: 1px solid var(--line); background: rgba(255,255,255,.05); color: var(--ink); font-size: 16px; font-family: inherit; outline: none; }
+  textarea.fld { min-height: 84px; resize: vertical; line-height: 1.45; }
+  select.fld option { color: #111; }
+  .fld:focus { border-color: var(--pink); }
+  input[type=file].fld { padding: 11px 12px; font-size: 14px; }
+  .fld-label { font-size: 12px; font-weight: 800; color: var(--muted); margin: 2px 4px 6px; display: block; }
 
-  .timer-pill { font-size: 15px; font-weight: 900; padding: 9px 15px; border-radius: 999px; font-variant-numeric: tabular-nums;
-    background: rgba(0,0,0,.4); border: 1px solid rgba(255,255,255,.18); color: #fff;
-    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+  .timer-pill { font-size: 15px; font-weight: 900; background: var(--card); border: 1px solid var(--line);
+    padding: 8px 14px; border-radius: 999px; font-variant-numeric: tabular-nums; }
   .timer-pill.urgent { color: var(--pink); border-color: var(--pink); }
-
-  /* ---------- Full-screen camera ---------- */
-  .cam { position: fixed; inset: 0; background: #000; z-index: 10; color: #fff; overflow: hidden; touch-action: manipulation; }
-  .cam video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
-  .cam video.selfie { transform: scaleX(-1); }
-  .cam .top { position: absolute; z-index: 3; left: 0; right: 0; top: 0; display: flex; justify-content: space-between; align-items: flex-start;
-    padding: calc(env(safe-area-inset-top) + 12px) 14px 0; }
-  .cam .side { display: flex; flex-direction: column; gap: 12px; }
-  .cam .round { width: 46px; height: 46px; border-radius: 50%; border: 0; cursor: pointer; display: grid; place-items: center;
-    background: rgba(0,0,0,.35); color: #fff; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
-  .cam .round svg { width: 24px; height: 24px; }
-  .cam .round.on { background: var(--yellow); color: #2a0b1c; }
-  .cam .cap { position: absolute; z-index: 3; left: 50%; transform: translateX(-50%); top: calc(env(safe-area-inset-top) + 74px);
-    width: calc(100% - 32px); max-width: 420px; text-align: center; font-size: 16px; font-weight: 800; line-height: 1.3;
-    background: rgba(0,0,0,.45); padding: 10px 14px; border-radius: 16px; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
-  .cam .bottom { position: absolute; z-index: 3; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; align-items: center; gap: 10px;
-    padding: 0 16px calc(env(safe-area-inset-bottom) + 28px); }
-  .cam .shutter { width: 86px; height: 86px; border-radius: 50%; border: 6px solid #fff; background: transparent; cursor: pointer;
-    box-shadow: 0 0 0 1px rgba(0,0,0,.15), 0 4px 18px rgba(0,0,0,.35); transition: transform .12s; }
-  .cam .shutter:active { transform: scale(.9); background: rgba(255,255,255,.2); }
-  .cam .shutter:disabled { opacity: .35; }
-  .cam .hint { font-size: 13px; font-weight: 800; text-shadow: 0 1px 4px #000; opacity: .9; }
-  .cam .msg { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center;
-    gap: 14px; padding: 30px; text-align: center; background: radial-gradient(120% 80% at 50% 20%, #2a1240, #000); }
-  .cam .msg p { font-size: 15px; font-weight: 700; line-height: 1.45; opacity: .85; max-width: 300px; }
-  .cam .msg .btn { width: auto; padding: 13px 22px; font-size: 15px; }
-  .whiteout { position: absolute; inset: 0; z-index: 4; background: #fff; opacity: 0; pointer-events: none; transition: opacity .12s; }
-  .whiteout.on { opacity: 1; }
-  .flash { position: absolute; inset: 0; z-index: 4; background: #fff; opacity: 0; pointer-events: none; }
+  .frame { position: relative; width: 100%; aspect-ratio: 3/4; border-radius: 30px; overflow: hidden;
+    background: #000; border: 4px solid rgba(255,255,255,.08); }
+  .frame video, .frame img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .shutter { width: 84px; height: 84px; border-radius: 50%; border: 5px solid #fff; background: transparent;
+    padding: 0; cursor: pointer; position: relative; }
+  .shutter::after { content: ""; position: absolute; inset: 7px; border-radius: 50%; background: var(--pink); transition: transform .15s; }
+  .flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
   .flash.go { animation: flash .35s ease-out; }
   @keyframes flash { 0% { opacity: .9 } 100% { opacity: 0 } }
 
-  /* ---------- Review (full-screen, like a snap preview) ---------- */
-  .review { position: fixed; inset: 0; z-index: 10; background: #000; }
-  .review img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-  .review .bar { position: absolute; left: 0; right: 0; bottom: 0; padding: 18px 16px calc(env(safe-area-inset-bottom) + 22px);
-    background: linear-gradient(transparent, rgba(0,0,0,.75)); display: flex; flex-direction: column; gap: 10px; }
-  .review .bar .small { color: #fff; opacity: .85; margin: 0 0 4px; }
-
-  /* ---------- Feed ---------- */
-  .feed-head { margin-bottom: 16px; }
+  .feed-head { display: flex; justify-content: space-between; align-items: end; margin-bottom: 16px; }
   .post { border-radius: var(--r); overflow: hidden; background: var(--card); border: 1px solid var(--line); margin-bottom: 18px; }
   .post .img { position: relative; }
-  .post img { width: 100%; aspect-ratio: 9/16; max-height: 78vh; object-fit: cover; display: block; background: #000; }
+  .post img { width: 100%; aspect-ratio: 3/4; object-fit: cover; display: block; }
   .post .over { position: absolute; left: 12px; right: 12px; bottom: 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
   .glass { background: rgba(15,8,22,.6); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
     border: 1px solid rgba(255,255,255,.12); border-radius: 999px; padding: 7px 12px; font-size: 13px; font-weight: 800; }
   .post .meta { padding: 14px 16px 16px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
   .post .name { font-weight: 900; font-size: 17px; }
-  .post .sub { color: var(--muted); font-size: 12px; margin-top: 2px; }
+  .post .sub, .sub { color: var(--muted); font-size: 12px; margin-top: 2px; }
   .crown { appearance: none; cursor: pointer; border: 1px solid var(--line); background: var(--card); color: var(--ink);
-    border-radius: 999px; padding: 10px 16px; font-size: 14px; font-weight: 900; }
+    border-radius: 999px; padding: 10px 16px; font-size: 14px; font-weight: 900; font-family: inherit; }
   .crown.on { background: linear-gradient(90deg, var(--yellow), var(--peach)); color: #2a0b1c; border-color: transparent; }
   .you { color: var(--yellow); font-size: 12px; font-weight: 900; }
 
+  /* songs, lists */
+  .item { display: flex; gap: 12px; align-items: center; padding: 12px 0; border-top: 1px solid var(--line); }
+  .item:first-child { border-top: 0; padding-top: 2px; }
+  .item .ic { font-size: 26px; width: 40px; text-align: center; flex: none; }
+  .item .body { flex: 1; }
+  .item .t { font-weight: 900; font-size: 16px; line-height: 1.25; overflow-wrap: anywhere; }
+  .item.locked { opacity: .5; }
+  .why { margin-top: 8px; font-size: 14px; line-height: 1.45; background: rgba(255,226,122,.1); border: 1px solid rgba(255,226,122,.25);
+    border-radius: 14px; padding: 10px 12px; overflow-wrap: anywhere; }
+  a.link { color: var(--yellow); font-weight: 800; font-size: 13px; }
+
+  /* voice */
+  .voice-grid { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 12px; margin-bottom: 16px; }
+  .vbtn { appearance: none; border: 0; cursor: pointer; border-radius: var(--r); padding: 22px 14px; text-align: center; color: #2a0b1c;
+    font-family: inherit; font-weight: 900; font-size: 16px; line-height: 1.2; }
+  .vbtn .e { font-size: 40px; display: block; margin-bottom: 8px; }
+  .vbtn .c { display: block; font-size: 12px; font-weight: 800; opacity: .7; margin-top: 4px; }
+  .vbtn.night { background: linear-gradient(160deg, #b9a7ff, #7a6cff); }
+  .vbtn.jar { background: linear-gradient(160deg, var(--yellow), var(--peach)); }
+  .now { border-color: rgba(255,111,164,.45); }
+  .now .msg { font-size: 17px; line-height: 1.5; margin-top: 8px; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+  /* bingo */
+  .bingo { display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap: 5px; margin: 10px 0; }
+  .cell { appearance: none; border: 1px solid var(--line); background: rgba(255,255,255,.04); color: var(--ink); border-radius: 12px;
+    aspect-ratio: 1; padding: 4px; font-size: 10.5px; font-weight: 800; line-height: 1.15; cursor: pointer; font-family: inherit;
+    display: flex; align-items: center; justify-content: center; text-align: center; overflow: hidden; overflow-wrap: anywhere; }
+  .cell.done { background: linear-gradient(135deg, var(--pink), var(--peach)); color: #2a0b1c; border-color: transparent; }
+  .cell.sel { outline: 2px solid var(--yellow); }
+  .score { display: flex; gap: 10px; margin: 6px 0 12px; }
+  .score > div { flex: 1; text-align: center; border-radius: 18px; padding: 12px 6px; background: rgba(255,255,255,.05); border: 1px solid var(--line); }
+  .score .n { font-size: 34px; font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; }
+  .score .who { font-size: 13px; font-weight: 800; color: var(--muted); margin-top: 6px; overflow-wrap: anywhere; }
+  .score .lead { border-color: var(--yellow); }
+  .score .lead .n { color: var(--yellow); }
+  .days { font-size: 26px; font-weight: 900; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--yellow); }
+  .days small { font-size: 12px; color: var(--muted); font-weight: 800; margin-left: 3px; }
+
+  /* notes */
+  .note { background: #fff7f2; color: #2a0b1c; border-radius: 22px; padding: 12px 12px 18px; margin: 0 4px 22px;
+    box-shadow: 0 16px 34px rgba(0,0,0,.35); }
+  .note:nth-child(odd) { transform: rotate(-1.2deg); }
+  .note:nth-child(even) { transform: rotate(1.2deg); }
+  .note img { width: 100%; display: block; border-radius: 14px; background: #ead9e2; }
+  .note .txt { font-size: 17px; line-height: 1.5; font-weight: 700; padding: 14px 6px 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .note .who { font-size: 12px; font-weight: 900; color: #b0467a; padding: 10px 6px 0; display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+  .note.text-only { background: linear-gradient(135deg, #ffe0ec, #fff1df); }
+  .note.skye { background: #f3ecff; }
+  .note.skye.text-only { background: linear-gradient(135deg, #e6dcff, #f6eaff); }
+  .note.skye .who { color: #6b4fd1; }
+  .seg { display: flex; gap: 6px; padding: 5px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); margin-bottom: 18px; }
+  .seg button { flex: 1; appearance: none; border: 0; background: transparent; color: var(--muted); font: inherit; font-size: 14px; font-weight: 900; padding: 10px 6px; border-radius: 999px; cursor: pointer; }
+  .seg button.on { background: linear-gradient(90deg, var(--pink), var(--peach)); color: #2a0b1c; }
+  .note .x { color: #8a5b72; border-color: rgba(42,11,28,.15); }
   .nav { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(env(safe-area-inset-bottom) + 14px);
-    width: calc(100% - 36px); max-width: 404px; display: flex; gap: 6px; padding: 6px; border-radius: 999px; z-index: 5;
-    background: rgba(20,10,31,.8); border: 1px solid var(--line); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+    width: calc(100% - 36px); max-width: 404px; display: flex; gap: 4px; padding: 6px; border-radius: 999px;
+    background: rgba(20,10,31,.85); border: 1px solid var(--line); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); z-index: 3; }
   .nav button { flex: 1; appearance: none; border: 0; background: transparent; color: var(--muted); font-weight: 900;
-    font-size: 14px; padding: 12px 10px; border-radius: 999px; cursor: pointer; }
+    font-size: 12.5px; padding: 12px 2px; border-radius: 999px; cursor: pointer; font-family: inherit; }
   .nav button.on { background: linear-gradient(90deg, var(--pink), var(--peach)); color: #2a0b1c; }
+  .nav.hidden { display: none; }
 
   .toast { position: fixed; left: 50%; top: calc(env(safe-area-inset-top) + 16px); transform: translateX(-50%) translateY(-10px);
     background: var(--yellow); color: #2a0b1c; padding: 11px 18px; border-radius: 999px; font-size: 14px; font-weight: 900;
-    opacity: 0; transition: all .25s; pointer-events: none; max-width: 90%; text-align: center; z-index: 50; }
+    opacity: 0; transition: all .25s; pointer-events: none; max-width: 90%; text-align: center; z-index: 6; }
   .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-  .empty { text-align: center; padding: 40px 10px; }
+  .empty { text-align: center; padding: 30px 10px; }
   .empty .big { font-size: 54px; margin-bottom: 8px; }
   .hidden { display: none !important; }
-  .mem-round { margin-bottom: 26px; }
-  .mem-head { margin-bottom: 10px; }
-  .mem-date { font-size: 12px; font-weight: 900; letter-spacing: .4px; color: var(--yellow); }
-  .mem-prompt { font-size: 16px; font-weight: 800; line-height: 1.3; margin-top: 4px; }
-  .mem-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-  .mem-item { position: relative; border-radius: 18px; overflow: hidden; background: #000; border: 1px solid var(--line); }
-  .mem-item img { width: 100%; aspect-ratio: 9/16; object-fit: cover; display: block; }
-  .mem-item .glass { position: absolute; left: 8px; bottom: 8px; font-size: 12px; padding: 5px 10px; }
-  .mem-item .win { left: auto; bottom: auto; right: 8px; top: 8px; }
-  .confirm { position: fixed; inset: 0; z-index: 40; background: rgba(0,0,0,.6); display: grid; place-items: center; padding: 20px; }
-  .confirm .card { max-width: 360px; width: 100%; background: #1d0b2e; }
-  .confirm .row { display: flex; gap: 10px; margin-top: 16px; }
+
+  .cam { position: fixed; inset: 0; background: #000; z-index: 4; display: flex; flex-direction: column; color: #fff; }
+  .cam .view { position: absolute; inset: 0; overflow: hidden; background: radial-gradient(120% 80% at 50% 20%, #2a1240, #000); }
+  .cam .view video { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .cam .idle { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px; text-align: center; }
+  .cam .idle .e { font-size: 84px; line-height: 1; }
+  .cam .idle p { font-size: 15px; font-weight: 700; opacity: .8; max-width: 280px; line-height: 1.45; }
+  .cam .top { position: relative; z-index: 2; display: flex; justify-content: space-between; align-items: center; padding: calc(env(safe-area-inset-top) + 14px) 16px 0; }
+  .cam .timer-pill { background: rgba(0,0,0,.4); border-color: rgba(255,255,255,.18); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+  .cam .round { width: 46px; height: 46px; border-radius: 50%; border: 0; cursor: pointer; background: rgba(0,0,0,.4); color: #fff; font-size: 22px; font-weight: 900; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+  .cam .cap { position: relative; z-index: 2; align-self: center; margin: 14px 16px 0; max-width: 420px; text-align: center; font-size: 16px; font-weight: 800; line-height: 1.3; background: rgba(0,0,0,.45); padding: 10px 14px; border-radius: 16px; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+  .cam .bottom { position: relative; z-index: 2; margin-top: auto; display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 0 16px calc(env(safe-area-inset-bottom) + 30px); }
+  .cam .shutter { width: 88px; height: 88px; border: 6px solid #fff; background: rgba(255,255,255,.12); transition: transform .12s; }
+  .cam .shutter::after { display: none; }
+  .cam .shutter:active { transform: scale(.9); }
+  .cam .hint { font-size: 13px; font-weight: 800; opacity: .9; text-shadow: 0 1px 4px #000; }
+  .cam .flash { z-index: 3; }
 </style>
 </head>
 <body>
@@ -150,584 +195,1148 @@
 <nav class="nav hidden" id="nav">
   <button data-go="home">Today</button>
   <button data-go="feed">Feed</button>
-  <button data-go="memories">Memories</button>
+  <button data-go="voice">Voice</button>
+  <button data-go="us">Us</button>
+  <button data-go="notes">Notes</button>
 </nav>
 <div class="toast" id="toast"></div>
 
-<script type="module">
-// =====================================================================
-//  1. PASTE YOUR FIREBASE CONFIG HERE (see SETUP.md).
-//     Leave apiKey empty to run in "this device only" test mode.
-// =====================================================================
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+// ===== PASTE YOUR FIREBASE CONFIG HERE =====
+// Firebase console → Project settings → Your apps → Web app → "firebaseConfig"
 const FIREBASE_CONFIG = {
   apiKey: "AIzaSyBjA3nrMWydGHDWpV_fY9Cx7JorBqxETU4",
   authDomain: "mirror-minute.firebaseapp.com",
   projectId: "mirror-minute",
-  appId: "1:1062627348038:web:e885e527e74ba7a74c0447",
+  storageBucket: "mirror-minute.firebasestorage.app",
+  messagingSenderId: "1062627348038",
+  appId: "1:1062627348038:web:e885e527e74ba7a74c0447"
 };
-const FB = "https://www.gstatic.com/firebasejs/10.12.2/";
+// ===========================================
+(() => {
+  // ---------- Config ----------
+  const APP_NAME = "For My Baby Girl";
+  const WINDOW_SECONDS = 60;
+  const PROMPTS = [
+    { e: "🐰", t: "Do your best bunny nose-wiggle. Keep a straight face after." },
+    { e: "🥹", t: "The face you make right after someone calls you a good girl." },
+    { e: "🫶", t: "Show us the heart you make with your hands when you're pretending you're not soft." },
+    { e: "🍓", t: "Something sweet you're eating, and the face you make when it's good." },
+    { e: "🧸", t: "Hug the softest thing you own. Let it be a little dramatic." },
+    { e: "😌", t: "The little smile you do when you're trying hard not to smile." },
+    { e: "🌷", t: "Find a flower. Make it jealous of your cheeks." },
+    { e: "🤭", t: "Hide a giggle behind your hand. One eye peeking out is enough." },
+    { e: "🫣", t: "Peek out from behind a door. Pretend you're hiding a secret." },
+    { e: "🍒", t: "Something red and sweet, plus a face that says you know exactly what you're doing." },
+    { e: "🎀", t: "Pick a ribbon or hair tie. Put it on and look pleased with it." },
+    { e: "☕", t: "Your cup, your cozy sweater, your sleepiest face." },
+    { e: "🌙", t: "Pull the blanket up to your nose. Look sleepy and smug about it." },
+    { e: "🧁", t: "A snack you love, held up like a prize." },
+    { e: "🫧", t: "Blow a bubble, or fake one. Then pretend it was intentional." },
+    { e: "🥺", t: "Your softest, most innocent face. Hold it for three seconds." },
+    { e: "😏", t: "The 'I know what you're doing' look, with a little smile." },
+    { e: "🐱", t: "The smuggest cat face you can do. Chin up, eyes half-closed." },
+    { e: "🎶", t: "Sing one line of a song you can't stop humming. At the camera." },
+    { e: "🪞", t: "Look at yourself in a mirror like you already know you're gorgeous." },
+    { e: "🌸", t: "Stand in the sun and look like you're a little spoiled." },
+    { e: "🛁", t: "Your bath or shower face. Steam optional, glow required." },
+    { e: "🎈", t: "Hold a balloon, a cup, or anything round, and look proud of it." },
+    { e: "🧦", t: "Your cozy-socks look, feet tucked under a blanket." },
+    { e: "🫂", t: "Hug your own arms like you've been waiting all day to be held." },
+    { e: "💌", t: "Look like you just read a message that made your whole week." },
+    { e: "🕯️", t: "Candlelight or lamp light, soft and warm, your favourite face." },
+    { e: "🎁", t: "The face you make when you open a gift you already guessed." },
+    { e: "🍼", t: "Look as tiny and innocent as you possibly can. Commit to it." },
+    { e: "🌞", t: "Squint at the sun like it's the only thing lucky enough to see you." },
+    { e: "🫶🏽", t: "Two little fingers making a heart. Keep your eyes on the camera." },
+    { e: "🥰", t: "Look like you're thinking about someone you really love." },
+    { e: "😳", t: "The face you make when someone catches you being sweet." },
+    { e: "🦋", t: "Something that makes you flutter. Show us the flutter." },
+    { e: "🪩", t: "A spin, a twirl, a little dance. Keep it cute and quick." },
+    { e: "🍫", t: "Look like you're sharing your last chocolate with someone special." },
+    { e: "🌺", t: "Flower behind the ear. Expression soft, eyes a little bit trouble." },
+    { e: "🧃", t: "Sip through a straw with the cutest face you have." },
+    { e: "🥂", t: "Raise your drink like it's a toast to someone you like. Look proud of it." },
+    { e: "📸", t: "Take the photo you'd normally delete. Keep this one." },
+  ];
+  const DARES = [
+    "Send a voice memo saying one thing you noticed about them today.",
+    "Text them a song lyric that reminds you of them. No context.",
+    "Take a selfie making the face they make when they're annoyed.",
+    "Tell them your favourite memory of you two in under 30 seconds.",
+    "Compliment something about them you've never said out loud.",
+    "FaceTime for 5 minutes. No 'I'm busy' allowed.",
+    "Send the worst photo of yourself from this week.",
+    "Describe your perfect date with them in 3 emojis.",
+    "Tell them what you'd cook them if they came over tonight.",
+    "Rename them in your phone to something cute, then screenshot it.",
+    "Write them a 6-word love story.",
+    "Send a photo of exactly what you're looking at right now.",
+    "Tell them the moment you knew you liked them.",
+    "Do your best impression of them. Record it.",
+    "Plan your next date in one text: place, time, outfit.",
+    "Send a voice note of you laughing at nothing.",
+    "Tell them one thing you'd never admit to anyone else.",
+    "Pick the song for your next car ride together.",
+    "Draw them from memory. Send it, no matter how bad.",
+    "Say goodnight first tonight, and mean it.",
+    "Send a pic of today's outfit and rate it out of 10.",
+    "Tell them which of their habits you secretly love.",
+    "Hype them up like a sports announcer. Voice note.",
+    "Screenshot the oldest text you have from them and send it.",
+    "Name three places you want to go together.",
+    "Tell them what you were thinking the last time you zoned out.",
+    "Wear something of theirs, or the closest thing you've got.",
+    "Send a selfie with your cheesiest smile.",
+    "Tell them what you'd name your future dog.",
+    "Give them a nickname they've never heard. Use it all day.",
+  ];
+  const BINGO_DEFAULTS = [
+    "Picnic", "Sunrise together", "Cook dinner together", "Thrift date", "Movie marathon",
+    "Ferry ride", "Arcade", "Build a fort", "New restaurant", "Stargazing",
+    "Bake something", "Mini golf", "Matching outfits", "Farmers market", "Paint each other",
+    "Ice skating", "Bookstore date", "Karaoke", "Photo booth", "Beach day",
+    "Game night", "Sunset walk", "Breakfast in bed", "Road trip", "Write each other letters",
+  ];
+  const KINDS = {
+    openwhen:   { e: "💌", label: "Open When note" },
+    goodnight:  { e: "🌙", label: "Goodnight clip" },
+    compliment: { e: "🍯", label: "Compliment Jar clip" },
+    story:      { e: "📖", label: "Story chapter" },
+  };
+  const CONNECT_TIMEOUT_MS = 10000;
+  const IMG_WIDTH = 480;
+  const CHUNK = 200000;              // characters of base64 per stored piece
+  const MAX_AUDIO_BYTES = 6 * 1024 * 1024;
+  const LOCAL_KEY = "mirrorMinute.local.v3";
+  const NAME_KEY = "mirrorMinute.name";
+  const ID_KEY = "mirrorMinute.localId";
 
-// ---------- Config ----------
-const WINDOW_SECONDS = 60;
-const PROMPTS = [
-  { e: "🐰", t: "Do your best bunny nose-wiggle. Keep a straight face after." },
-  { e: "🙈", t: "The face you make when you laugh at your own joke." },
-  { e: "🫶", t: "Show us the heart you make with your hands when you're pretending you're not soft." },
-  { e: "🍓", t: "Something sweet you're eating, and the face you make when it's good." },
-  { e: "🧸", t: "Hug the softest thing you own. Let it be a little dramatic." },
-  { e: "😉", t: "Wink at the camera. Make it count." },
-  { e: "🌷", t: "Find a flower. Make it jealous of your cheeks." },
-  { e: "🤭", t: "Hide a giggle behind your hand. One eye peeking out is enough." },
-  { e: "🫣", t: "Peek out from behind a door. Pretend you're hiding a secret." },
-  { e: "🍒", t: "Something red and sweet, plus a face that says you know exactly what you're doing." },
-  { e: "🎀", t: "Pick a ribbon or hair tie. Put it on and look pleased with it." },
-  { e: "☕", t: "Your cup, your cozy sweater, your sleepiest face." },
-  { e: "🌙", t: "Pull the blanket up to your nose. Look sleepy and smug about it." },
-  { e: "🧁", t: "A snack you love, held up like a prize." },
-  { e: "🫧", t: "Blow a bubble, or fake one. Then pretend it was intentional." },
-  { e: "🥺", t: "Your softest, most innocent face. Hold it for three seconds." },
-  { e: "👟", t: "Your shoes right now, and wherever they're standing." },
-  { e: "🐱", t: "The smuggest cat face you can do. Chin up, eyes half-closed." },
-  { e: "🎶", t: "Sing one line of a song you can't stop humming. At the camera." },
-  { e: "🪞", t: "Look at yourself in a mirror like you already know you're gorgeous." },
-  { e: "🌸", t: "Stand in the sun and look like you're a little spoiled." },
-  { e: "🍝", t: "Whatever you're eating right now, presented like a fancy restaurant dish." },
-  { e: "🎈", t: "Hold a balloon, a cup, or anything round, and look proud of it." },
-  { e: "🧦", t: "Your cozy-socks look, feet tucked under a blanket." },
-  { e: "🫂", t: "Hug your own arms like you've been waiting all day to be held." },
-  { e: "💌", t: "Look like you just read a message that made your whole week." },
-  { e: "🕯️", t: "Candlelight or lamp light, soft and warm, your favourite face." },
-  { e: "🎁", t: "The face you make when you open a gift you already guessed." },
-  { e: "🧢", t: "Wear something backwards and look extremely serious about it." },
-  { e: "🌞", t: "Squint at the sun like it's the only thing lucky enough to see you." },
-  { e: "🫶🏽", t: "Two little fingers making a heart. Keep your eyes on the camera." },
-  { e: "🥰", t: "Look like you're thinking about someone you really love." },
-  { e: "😳", t: "The face you make when someone catches you being sweet." },
-  { e: "🦋", t: "Something that makes you flutter. Show us the flutter." },
-  { e: "🪩", t: "A spin, a twirl, a little dance. Keep it cute and quick." },
-  { e: "🍫", t: "Look like you're sharing your last chocolate with someone special." },
-  { e: "🌺", t: "Flower behind the ear. Expression soft, eyes a little bit trouble." },
-  { e: "🧃", t: "Sip through a straw with the cutest face you have." },
-  { e: "🥂", t: "Raise your drink like it's a toast to someone you like. Look proud of it." },
-  { e: "📸", t: "Take the photo you'd normally delete. Keep this one." },
-];
-const IMG_WIDTH = 720;
-const LOCAL_KEY = "mirrorMinute.local.v4";
-const NAME_KEY = "mirrorMinute.name";
-const ID_KEY = "mirrorMinute.localId";
-const FLASH_KEY = "mirrorMinute.flash";
-
-// ---------- DOM helper (never builds HTML from shared data) ----------
-function h(tag, props, ...kids) {
-  const e = document.createElement(tag);
-  for (const [k, v] of Object.entries(props || {})) {
-    if (v == null || v === false) continue;
-    if (k === "class") e.className = v;
-    else if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
-    else e.setAttribute(k, v === true ? "" : String(v));
-  }
-  for (const kid of kids.flat()) {
-    if (kid == null || kid === false) continue;
-    e.append(kid instanceof Node ? kid : document.createTextNode(String(kid)));
-  }
-  return e;
-}
-function icon(path) {
-  const NS = "http://www.w3.org/2000/svg";
-  const s = document.createElementNS(NS, "svg");
-  s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("fill", "none"); s.setAttribute("stroke", "currentColor");
-  s.setAttribute("stroke-width", "2"); s.setAttribute("stroke-linecap", "round"); s.setAttribute("stroke-linejoin", "round");
-  const p = document.createElementNS(NS, "path"); p.setAttribute("d", path); s.append(p);
-  return s;
-}
-const ICON_FLIP = "M4 7h11l-3-3M20 17H9l3 3M4 7v4M20 17v-4";
-const ICON_FLASH = "M13 2 4 14h7l-1 8 9-12h-7l1-8z";
-
-const screenEl = document.getElementById("screen");
-const navEl = document.getElementById("nav");
-const toastEl = document.getElementById("toast");
-function toast(msg) {
-  toastEl.textContent = msg;
-  toastEl.classList.add("show");
-  clearTimeout(toast._t);
-  toast._t = setTimeout(() => toastEl.classList.remove("show"), 2200);
-}
-function show(...nodes) { screenEl.replaceChildren(...nodes); }
-
-// ---------- Helpers ----------
-const todayKey = () => {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-};
-const STEP = 7;
-// A round key is the day ("2026-12-08"), or the day plus a round number ("2026-12-08~1") after a reset.
-function promptFor(key) {
-  const [day, r] = String(key).split("~");
-  const days = Math.floor(Date.parse(day + "T00:00:00Z") / 86400000);
-  const i = days * STEP + (Number(r) || 0) * 11;
-  return PROMPTS[((i % PROMPTS.length) + PROMPTS.length) % PROMPTS.length];
-}
-function roundLabel(key) {
-  const [day, r] = String(key).split("~");
-  const d = new Date(day + "T12:00:00");
-  const date = d.toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" });
-  return Number(r) ? `${date} · round ${Number(r) + 1}` : date;
-}
-const safeKey = (s) => String(s).replace(/[^A-Za-z0-9_-]/g, "_");
-const timeLabel = (ts) => new Date(ts).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
-const prettyDate = () => new Date().toLocaleDateString([], { weekday: "long", month: "short", day: "numeric" });
-const isPhotoUrl = (s) => typeof s === "string" && s.startsWith("data:image/jpeg;base64,");
-const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-const lsGet = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
-const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
-
-// ---------- State ----------
-let mode = "connecting";      // "connecting" | "shared" | "local"
-let fs = null;                // { db, api } when Firebase is connected
-let me = null;
-let posts = [];
-let crowns = [];
-let screen = "boot";
-let stream = null;
-let unsub = [];
-let meta = { day: "", round: 0 };   // shared: which round today is on
-const curRound = () => (meta.day === todayKey() ? Number(meta.round) || 0 : 0);
-const curKey = () => (curRound() > 0 ? `${todayKey()}~${curRound()}` : todayKey());
-let local = (() => { try { return JSON.parse(lsGet(LOCAL_KEY)) || { posts: [], crowns: [] }; } catch { return { posts: [], crowns: [] }; } })();
-if (local.meta) meta = local.meta;
-function saveLocal() { lsSet(LOCAL_KEY, JSON.stringify(local)); }
-function myUserId() {
-  let id = lsGet(ID_KEY);
-  if (!id) { id = Math.random().toString(36).slice(2, 12); lsSet(ID_KEY, id); }
-  return id;
-}
-
-// ---------- Backend ----------
-async function connect() {
-  if (!FIREBASE_CONFIG.apiKey) { mode = "local"; posts = local.posts; crowns = local.crowns; return refreshIfVisible(); }
-  try {
-    const appMod = await import(FB + "firebase-app.js");
-    const api = await import(FB + "firebase-firestore.js");
-    const app = appMod.initializeApp(FIREBASE_CONFIG);
-    fs = { db: api.getFirestore(app), api };
-    mode = "shared";
-    listenToday();
-  } catch (err) {
-    console.error(err);
-    mode = "local"; posts = local.posts; crowns = local.crowns;
-    toast("Couldn't reach the server. Running on this phone only.");
-    refreshIfVisible();
-  }
-}
-let listening = false;
-function listenToday() {
-  if (mode !== "shared" || listening) return;
-  listening = true;
-  const { db, api } = fs;
-  unsub.push(api.onSnapshot(api.collection(db, "posts"), (snap) => {
-    posts = snap.docs.map((d) => d.data()).filter(Boolean); refreshIfVisible();
-  }));
-  unsub.push(api.onSnapshot(api.collection(db, "crowns"), (snap) => {
-    crowns = snap.docs.map((d) => d.data()).filter(Boolean); refreshIfVisible();
-  }));
-  unsub.push(api.onSnapshot(api.doc(db, "meta", "today"), (snap) => {
-    const d = snap.exists() ? snap.data() : null;
-    const before = curKey();
-    meta = d && typeof d.day === "string" ? { day: d.day, round: Number(d.round) || 0 } : { day: "", round: 0 };
-    if (curKey() !== before && screen === "feed") return renderHome();
-    refreshIfVisible();
-  }));
-}
-async function newRound() {
-  const next = { day: todayKey(), round: curRound() + 1 };
-  if (mode === "shared") await fs.api.setDoc(fs.api.doc(fs.db, "meta", "today"), next);
-  else { meta = next; local.meta = next; saveLocal(); }
-}
-const docId = (userId, day) => safeKey(day + "_" + userId);
-async function writePost(p) {
-  if (mode === "shared") return fs.api.setDoc(fs.api.doc(fs.db, "posts", docId(p.userId, p.day)), p);
-  local.posts = local.posts.filter((x) => !(x.userId === p.userId && x.day === p.day)).concat(p);
-  posts = local.posts; saveLocal();
-}
-async function writeCrown(c) {
-  if (mode === "shared") return fs.api.setDoc(fs.api.doc(fs.db, "crowns", docId(c.userId, c.day)), c);
-  local.crowns = local.crowns.filter((x) => !(x.userId === c.userId && x.day === c.day)).concat(c);
-  crowns = local.crowns; saveLocal();
-}
-async function removeCrown(userId) {
-  const day = curKey();
-  if (mode === "shared") return fs.api.deleteDoc(fs.api.doc(fs.db, "crowns", docId(userId, day)));
-  local.crowns = local.crowns.filter((x) => !(x.userId === userId && x.day === day));
-  crowns = local.crowns; saveLocal();
-}
-
-// ---------- Derived ----------
-const todayPosts = () => posts.filter((p) => p.day === curKey());
-const todayCrowns = () => crowns.filter((c) => c.day === curKey());
-const myPostToday = () => todayPosts().find((p) => p.userId === me.id);
-const myCrownToday = () => todayCrowns().find((c) => c.userId === me.id);
-
-function refreshIfVisible() {
-  if (screen === "onboarding") { const c = screenEl.querySelector(".brand"); if (c) c.replaceWith(header()); }
-  else if (screen === "home") renderHome();
-  else if (screen === "feed") renderFeed();
-  else if (screen === "memories") renderMemories();
-}
-function setNav(active) {
-  if (!active) { navEl.classList.add("hidden"); return; }
-  navEl.classList.remove("hidden");
-  navEl.querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.go === active));
-}
-navEl.addEventListener("click", (e) => {
-  const b = e.target.closest("button[data-go]");
-  if (!b) return;
-  if (b.dataset.go === "feed") renderFeed();
-  else if (b.dataset.go === "memories") renderMemories();
-  else renderHome();
-});
-function header() {
-  const chip = mode === "shared" ? h("span", { class: "chip live" }, "● LIVE")
-    : mode === "connecting" ? h("span", { class: "chip" }, "CONNECTING")
-    : h("span", { class: "chip" }, "THIS PHONE ONLY");
-  return h("div", { class: "brand" }, h("span", { class: "logo" }, "Mirror Minute"), chip);
-}
-
-// ---------- Screens ----------
-function renderOnboarding() {
-  screen = "onboarding"; setNav(null);
-  const input = h("input", { type: "text", maxlength: "20", placeholder: "What's your name?", required: true, autocomplete: "off" });
-  const form = h("form", {
-    onsubmit: (e) => {
-      e.preventDefault();
-      const name = input.value.trim();
-      if (!name) return;
-      me = { id: myUserId(), name };
-      lsSet(NAME_KEY, name);
-      render();
-    },
-  }, input, h("button", { class: "btn", type: "submit" }, "Let's go"));
-  show(
-    header(),
-    h("div", { class: "sticker" },
-      h("div", { class: "kicker" }, "How it works"),
-      h("div", { class: "emoji" }, "📸"),
-      h("div", { class: "text" }, "One silly photo a day."),
-      h("div", { class: "foot" }, `A new prompt every day. ${WINDOW_SECONDS} seconds. No retakes.`)),
-    h("div", { class: "card" },
-      h("p", { class: "muted" }, "Post yours and the whole day's photos unlock. Then crown the one you like best.")),
-    form
-  );
-}
-
-function renderHome() {
-  screen = "home"; setNav("home");
-  listenToday();
-  const prompt = promptFor(curKey());
-  const mine = myPostToday();
-  const count = mode === "connecting" ? "Loading today's posts…" : `${todayPosts().length} posted today`;
-  show(
-    header(),
-    h("div", { class: "muted", style: "font-size:13px;font-weight:800;margin:-6px 0 14px" }, prettyDate()),
-    h("div", { class: "sticker" },
-      h("div", { class: "kicker" }, curRound() ? `Today's prompt · round ${curRound() + 1}` : "Today's prompt"),
-      h("div", { class: "emoji" }, prompt.e),
-      h("div", { class: "text" }, prompt.t),
-      h("div", { class: "foot" }, `${WINDOW_SECONDS} seconds · one shot`)),
-    mine
-      ? h("div", { class: "card" },
-          h("p", { class: "muted" }, `You posted at ${timeLabel(mine.at)}. The feed is open.`),
-          h("button", { class: "btn", style: "margin-top:14px", onclick: renderFeed }, "See today's photos"))
-      : h("div", { class: "card empty" },
-          h("div", { class: "big" }, "🔒"),
-          h("p", { class: "muted", style: "margin-bottom:16px" }, "Take your photo to unlock everyone's for today."),
-          h("button", { class: "btn", onclick: startCamera }, `Start my ${WINDOW_SECONDS}s`)),
-    h("p", { class: "small" }, count)
-  );
-}
-
-// ---------- Camera ----------
-async function startCamera() {
-  screen = "camera"; setNav(null);
-  const openedAt = Date.now();
-  let captured = false;
-  let facing = "user";
-  let flashOn = lsGet(FLASH_KEY) === "1";
-  const p = promptFor(curKey());
-
-  const video = h("video", { autoplay: true, playsinline: true, muted: true });
-  video.muted = true; video.playsInline = true;
-  const whiteout = h("div", { class: "whiteout" });
-  const flash = h("div", { class: "flash" });
-  const timerEl = h("span", { class: "timer-pill" }, String(WINDOW_SECONDS));
-  const flipBtn = h("button", { class: "round", "aria-label": "Switch camera" }, icon(ICON_FLIP));
-  const flashBtn = h("button", { class: "round" + (flashOn ? " on" : ""), "aria-label": "Flash" }, icon(ICON_FLASH));
-  const shutter = h("button", { class: "shutter", "aria-label": "Take photo", disabled: true });
-  const hint = h("div", { class: "hint" }, "Starting camera…");
-  const msgText = h("p", {}, "");
-  const retry = h("button", { class: "btn", onclick: () => openStream() }, "Try again");
-  const msg = h("div", { class: "msg hidden" }, h("div", { style: "font-size:56px" }, "📷"), msgText, retry);
-  const cam = h("div", { class: "cam" },
-    video, msg,
-    h("div", { class: "top" }, timerEl, h("div", { class: "side" }, flipBtn, flashBtn)),
-    h("div", { class: "cap" }, p.e + " " + p.t),
-    h("div", { class: "bottom" }, shutter, hint),
-    whiteout, flash);
-  show(cam);
-
-  const tick = setInterval(() => {
-    const left = WINDOW_SECONDS - Math.floor((Date.now() - openedAt) / 1000);
-    timerEl.textContent = String(Math.max(0, left));
-    timerEl.classList.toggle("urgent", left <= 10);
-    if (left <= 0 && !captured) {
-      clearInterval(tick);
-      stopStream();
-      toast("Time's up. Better luck tomorrow.");
-      render();
+  // ---------- DOM helper (never builds HTML from shared data) ----------
+  function h(tag, props, ...kids) {
+    const e = document.createElement(tag);
+    for (const [k, v] of Object.entries(props || {})) {
+      if (v == null || v === false) continue;
+      if (k === "class") e.className = v;
+      else if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
+      else e.setAttribute(k, v === true ? "" : String(v));
     }
-  }, 250);
-
-  async function openStream() {
-    stopStream();
-    shutter.disabled = true;
-    hint.textContent = "Starting camera…";
-    msg.classList.add("hidden");
-    if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) {
-      return fail("This browser can't open the camera. Open the link in Safari or Chrome.");
+    for (const kid of kids.flat()) {
+      if (kid == null || kid === false) continue;
+      e.append(kid instanceof Node ? kid : document.createTextNode(String(kid)));
     }
+    return e;
+  }
+  const screenEl = document.getElementById("screen");
+  const navEl = document.getElementById("nav");
+  const toastEl = document.getElementById("toast");
+  function toast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add("show");
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => toastEl.classList.remove("show"), 2400);
+  }
+  function show(...nodes) { screenEl.replaceChildren(...nodes); }
+
+  // Form fields remember what was typed across live refreshes.
+  const draft = {};
+  function fld(tag, key, props, ...kids) {
+    const e = h(tag, Object.assign({ class: "fld" }, props || {}), ...kids);
+    if (draft[key] != null) e.value = draft[key];
+    const save = () => { draft[key] = e.value; };
+    e.addEventListener("input", save);
+    e.addEventListener("change", save);
+    return e;
+  }
+  function clearDraft(...keys) { keys.forEach((k) => delete draft[k]); }
+
+  // ---------- Helpers ----------
+  const todayKey = () => new Date().toISOString().slice(0, 10); // UTC day, same for everyone
+  const pad = (n) => String(n).padStart(2, "0");
+  const localDay = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const dayNum = (ymd) => Math.round(Date.parse(ymd + "T00:00:00Z") / 86400000);
+  const daysBetween = (a, b) => dayNum(b) - dayNum(a);
+  const addDays = (ymd, n) => new Date((dayNum(ymd) + n) * 86400000).toISOString().slice(0, 10);
+  const fmtDay = (ymd) => new Date(ymd + "T12:00:00").toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" });
+  const isYmd = (s) => typeof s === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s);
+  const STEP = 7;
+  const pick = (list, day, offset) => {
+    const d = dayNum(day) + offset;
+    return list[((d * STEP) % list.length + list.length) % list.length];
+  };
+  const promptForDay = (day) => pick(PROMPTS, day, 0);
+  const dareForDay = (day) => pick(DARES, day, 3);
+  const safeKey = (s) => String(s).replace(/[^A-Za-z0-9_-]/g, "_");
+  const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  const timeLabel = (ts) => new Date(ts).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+  const prettyDate = () => new Date().toLocaleDateString([], { weekday: "long", month: "short", day: "numeric" });
+  const isPhotoUrl = (s) => typeof s === "string" && s.startsWith("data:image/jpeg;base64,");
+  const str = (s, max) => (typeof s === "string" ? s : "").slice(0, max || 500);
+
+  // ---------- State ----------
+  let mode = "connecting";      // "connecting" | "shared" | "local"
+  let db = null;
+  let me = null;
+  let posts = [], crowns = [];
+  let songs = [], dares = [], voice = [], countdowns = [], bingo = [], scores = [], moments = [];
+  let screen = "boot";
+  let stream = null;
+  let windowOpenedAt = 0;
+  let local = loadLocal();
+  const revealed = new Set();
+  let bingoEdit = false, bingoSel = -1;
+  let nowPlaying = null;        // { clip, status, text }
+
+  function loadLocal() {
+    try { return JSON.parse(localStorage.getItem(LOCAL_KEY)) || { posts: [], crowns: [] }; }
+    catch { return { posts: [], crowns: [] }; }
+  }
+  function saveLocal() { try { localStorage.setItem(LOCAL_KEY, JSON.stringify(local)); } catch {} }
+  function storedLocalId() {
     try {
-      const s = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: { ideal: facing }, width: { ideal: 1920 }, height: { ideal: 1080 } },
-        audio: false,
-      });
-      if (screen !== "camera" || captured) { s.getTracks().forEach((t) => t.stop()); return; }
-      stream = s;
-      video.classList.toggle("selfie", facing === "user");
-      video.srcObject = s;
-      try { await video.play(); } catch {}
-      shutter.disabled = false;
-      hint.textContent = facing === "user" ? "Tap to shoot · double-tap to flip" : "Back camera · double-tap to flip";
-    } catch (err) {
-      const denied = err && (err.name === "NotAllowedError" || err.name === "SecurityError");
-      fail(denied
-        ? "Camera access is off. Allow it for this site in your browser settings, then tap Try again."
-        : "Couldn't start the camera. Close other apps using it and tap Try again.");
+      let id = localStorage.getItem(ID_KEY);
+      if (!id) { id = Math.random().toString(36).slice(2, 12); localStorage.setItem(ID_KEY, id); }
+      return id;
+    } catch { return Math.random().toString(36).slice(2, 12); }
+  }
+
+  // ---------- Backend ----------
+  function sub(name, set) {
+    db.collection(name).onSnapshot((snap) => {
+      set(snap.docs.map((d) => d.data()).filter(Boolean));
+      refreshIfVisible();
+    }, () => {});
+  }
+  function attachShared(ns) {
+    db = ns;
+    mode = "shared";
+    sub("posts", (v) => { posts = v; });
+    sub("crowns", (v) => { crowns = v; });
+    sub("songs", (v) => { songs = v; });
+    sub("dares", (v) => { dares = v; });
+    sub("voice", (v) => { voice = v; });
+    sub("countdowns", (v) => { countdowns = v; });
+    sub("bingo", (v) => { bingo = v; });
+    sub("scores", (v) => { scores = v; });
+    sub("moments", (v) => { moments = v; });
+    refreshIfVisible();
+  }
+  function goLocal() {
+    if (mode !== "connecting") return;
+    mode = "local";
+    posts = local.posts;
+    crowns = local.crowns;
+    refreshIfVisible();
+  }
+  function myUserId() { return window.__mmUserId || storedLocalId(); }
+
+  async function connect() {
+    setTimeout(goLocal, CONNECT_TIMEOUT_MS);
+    try {
+      if (!window.firebase || !FIREBASE_CONFIG.apiKey) throw new Error("no config");
+      if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
+      const cred = await firebase.auth().signInAnonymously();
+      window.__mmUserId = cred.user.uid;
+      if (me) me.id = window.__mmUserId;
+      attachShared(firebase.firestore());
+    } catch (e) {
+      goLocal();
     }
   }
-  function fail(text) {
-    msgText.textContent = text;
-    msg.classList.remove("hidden");
-    hint.textContent = "";
+
+  async function writePost(p) {
+    if (mode === "shared") return db.doc("posts/" + safeKey(p.userId)).set(p);
+    local.posts = local.posts.filter((x) => x.userId !== p.userId).concat(p);
+    posts = local.posts; saveLocal();
+  }
+  async function writeCrown(c) {
+    if (mode === "shared") return db.doc("crowns/" + safeKey(c.userId)).set(c);
+    local.crowns = local.crowns.filter((x) => x.userId !== c.userId).concat(c);
+    crowns = local.crowns; saveLocal();
+  }
+  async function removeCrown(userId) {
+    if (mode === "shared") return db.doc("crowns/" + safeKey(userId)).delete();
+    local.crowns = local.crowns.filter((x) => x.userId !== userId);
+    crowns = local.crowns; saveLocal();
   }
 
-  function flip() {
-    if (captured) return;
-    facing = facing === "user" ? "environment" : "user";
-    openStream();
+  // ---------- Derived ----------
+  const todayPosts = () => posts.filter((p) => p.day === todayKey());
+  const todayCrowns = () => crowns.filter((c) => c.day === todayKey());
+  const myPostToday = () => todayPosts().find((p) => p.userId === me.id);
+  const myCrownToday = () => todayCrowns().find((c) => c.userId === me.id);
+  function otherName() {
+    const o = [...posts, ...songs, ...dares, ...voice].find((x) => x && x.userId && x.userId !== me.id && x.name);
+    return o ? str(o.name, 20) : "Her";
   }
-  flipBtn.addEventListener("click", flip);
-  let lastTap = 0;
-  video.addEventListener("click", () => {
-    const now = Date.now();
-    if (now - lastTap < 320) flip();
-    lastTap = now;
-  });
-  flashBtn.addEventListener("click", () => {
-    flashOn = !flashOn;
-    flashBtn.classList.toggle("on", flashOn);
-    lsSet(FLASH_KEY, flashOn ? "1" : "0");
+  const clipsOf = (kind) => voice.filter((c) => c.kind === kind);
+  function storyState() {
+    const ch = clipsOf("story").slice().sort((a, b) => (a.n || 0) - (b.n || 0));
+    if (!ch.length) return { ch, open: 0, start: null };
+    const start = isYmd(ch[0].startOn) ? ch[0].startOn : localDay(new Date(ch[0].at || Date.now()));
+    const open = Math.max(0, Math.min(ch.length, daysBetween(start, localDay()) + 1));
+    return { ch, open, start };
+  }
+
+  // ---------- Refresh without losing what's being typed ----------
+  let pending = false;
+  function typing() {
+    const a = document.activeElement;
+    return a && screenEl.contains(a) && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type !== "file";
+  }
+  function refreshIfVisible() {
+    if (typing()) { pending = true; return; }
+    pending = false;
+    const y = window.scrollY;
+    if (screen === "home") renderHome();
+    else if (screen === "feed") renderFeed();
+    else if (screen === "voice") renderVoice();
+    else if (screen === "us") renderUs();
+    else if (screen === "notes") renderNotes();
+    else return;
+    window.scrollTo(0, y);
+  }
+  document.addEventListener("focusout", () => setTimeout(() => { if (pending) refreshIfVisible(); }, 1500));
+
+  function setNav(active) {
+    if (!active) { navEl.classList.add("hidden"); return; }
+    navEl.classList.remove("hidden");
+    navEl.querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.go === active));
+  }
+  navEl.addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-go]");
+    if (!b) return;
+    const go = b.dataset.go;
+    if (go === "feed") renderFeed();
+    else if (go === "voice") renderVoice();
+    else if (go === "us") renderUs();
+    else if (go === "notes") renderNotes();
+    else renderHome();
+    window.scrollTo(0, 0);
   });
 
-  // Grab exactly what's on screen (selfies mirrored, like Snapchat).
-  function grabFrame() {
-    const vw = video.videoWidth, vh = video.videoHeight;
-    const cw = cam.clientWidth, ch = cam.clientHeight;
-    const scale = Math.max(cw / vw, ch / vh);
-    const sw = cw / scale, sh = ch / scale;
-    const outW = Math.min(IMG_WIDTH, Math.round(sw));
-    const outH = Math.round(outW * ch / cw);
+  function statusChip() {
+    if (mode === "shared") return h("span", { class: "chip live" }, "● LIVE");
+    if (mode === "connecting") return h("span", { class: "chip" }, "CONNECTING");
+    return h("span", { class: "chip" }, "THIS DEVICE ONLY");
+  }
+  function header() {
+    return h("div", { class: "brand" }, h("span", { class: "logo" }, APP_NAME), statusChip());
+  }
+  function needLive() {
+    if (mode === "shared") return null;
+    return h("div", { class: "card" }, h("p", { class: "muted" },
+      mode === "connecting" ? "Connecting…" : "This part needs the live connection. Check your internet, or the Firebase setup isn't finished yet."));
+  }
+
+  // ---------- Audio ----------
+  const SILENT = (() => {
+    const n = 200, b = new Uint8Array(44 + n), dv = new DataView(b.buffer);
+    const s = (o, t) => { for (let i = 0; i < t.length; i++) b[o + i] = t.charCodeAt(i); };
+    s(0, "RIFF"); dv.setUint32(4, 36 + n, true); s(8, "WAVE"); s(12, "fmt ");
+    dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 1, true);
+    dv.setUint32(24, 8000, true); dv.setUint32(28, 8000, true); dv.setUint16(32, 1, true); dv.setUint16(34, 8, true);
+    s(36, "data"); dv.setUint32(40, n, true); b.fill(128, 44);
+    let bin = ""; b.forEach((x) => { bin += String.fromCharCode(x); });
+    return "data:audio/wav;base64," + btoa(bin);
+  })();
+  const player = new Audio();
+  player.preload = "auto";
+  player.addEventListener("ended", () => { if (nowPlaying && nowPlaying.status === "Playing") { nowPlaying.status = "Done"; updateNow(); } });
+  const audioCache = new Map();
+
+  async function loadAudio(c) {
+    if (audioCache.has(c.id)) return audioCache.get(c.id);
+    const n = Math.min(Number(c.chunks) || 0, 60);
+    const snaps = await Promise.all(Array.from({ length: n }, (_, i) => db.doc(`audio/${safeKey(c.id)}_${i}`).get()));
+    const url = snaps.map((s) => (s.exists && typeof s.data().d === "string" ? s.data().d : "")).join("");
+    if (!url.startsWith("data:audio/")) throw new Error("bad audio");
+    audioCache.set(c.id, url);
+    return url;
+  }
+  // Must be called straight from a tap, so phones allow the sound.
+  function playClip(c) {
+    player.src = SILENT;
+    player.play().catch(() => {});
+    nowPlaying = { clip: c, status: c.chunks ? "Loading…" : "", text: str(c.text, 4000) };
+    updateNow();
+    if (c.kind === "openwhen" && c.userId !== me.id && !c.openedAt) {
+      db.doc("voice/" + safeKey(c.id)).update({ openedAt: Date.now() }).catch(() => {});
+    }
+    if (!c.chunks) return;
+    loadAudio(c).then((url) => {
+      if (!nowPlaying || nowPlaying.clip !== c) return;
+      player.src = url;
+      return player.play().then(() => { nowPlaying.status = "Playing"; updateNow(); });
+    }).catch(() => {
+      if (nowPlaying && nowPlaying.clip === c) { nowPlaying.status = "Tap ▶ to play"; updateNow(); }
+    });
+  }
+  function stopAudio() { try { player.pause(); } catch {} if (nowPlaying) { nowPlaying.status = "Stopped"; updateNow(); } }
+  function resumeAudio() {
+    if (!nowPlaying) return;
+    const url = audioCache.get(nowPlaying.clip.id);
+    if (!url) return playClip(nowPlaying.clip);
+    if (player.src !== url) player.src = url;
+    player.play().then(() => { nowPlaying.status = "Playing"; updateNow(); }).catch(() => toast("Couldn't play. Check your volume switch."));
+  }
+  function randomFrom(kind) {
+    const all = clipsOf(kind);
+    const theirs = all.filter((c) => c.userId !== me.id);
+    const pool = theirs.length ? theirs : all;
+    if (!pool.length) return null;
+    let c = pool[Math.floor(Math.random() * pool.length)];
+    if (pool.length > 1 && nowPlaying && nowPlaying.clip.id === c.id) c = pool.find((x) => x.id !== c.id);
+    return c;
+  }
+  let nowEl = null;
+  function nowCard() {
+    nowEl = h("div", { class: "card now" });
+    updateNow();
+    return nowEl;
+  }
+  function updateNow() {
+    if (!nowEl || !document.body.contains(nowEl)) return;
+    if (!nowPlaying) { nowEl.classList.add("hidden"); return; }
+    nowEl.classList.remove("hidden");
+    const c = nowPlaying.clip, k = KINDS[c.kind] || KINDS.openwhen;
+    const title = c.kind === "story" ? `Chapter ${c.n}: ${str(c.label, 80) || "Untitled"}` : (str(c.label, 80) || k.label);
+    nowEl.replaceChildren(
+      h("div", { class: "row" },
+        h("div", { class: "grow" },
+          h("div", { class: "lbl" }, `${k.e} From ${str(c.name, 20) || "them"}`),
+          h("h3", {}, title)),
+        c.chunks ? h("button", { class: "x", "aria-label": "Play", onclick: resumeAudio }, "▶") : null,
+        c.chunks ? h("button", { class: "x", "aria-label": "Stop", onclick: stopAudio }, "■") : null),
+      nowPlaying.status ? h("div", { class: "sub" }, nowPlaying.status) : null,
+      nowPlaying.text ? h("div", { class: "msg" }, nowPlaying.text) : null);
+  }
+
+  function readDataUrl(file) {
+    return new Promise((res, rej) => {
+      const r = new FileReader();
+      r.onload = () => res(String(r.result));
+      r.onerror = () => rej(r.error);
+      r.readAsDataURL(file);
+    });
+  }
+  function audioDataUrl(raw, file) {
+    const ext = (file.name.split(".").pop() || "").toLowerCase();
+    const map = { m4a: "audio/mp4", mp4: "audio/mp4", aac: "audio/aac", mp3: "audio/mpeg", wav: "audio/wav", ogg: "audio/ogg", webm: "audio/webm", caf: "audio/x-caf" };
+    let mime = file.type && file.type.startsWith("audio/") ? file.type : (map[ext] || "audio/mp4");
+    if (mime === "audio/x-m4a") mime = "audio/mp4";
+    return "data:" + mime + ";base64," + raw.slice(raw.indexOf(",") + 1);
+  }
+  async function saveClip(meta, file, progress) {
+    const id = newId();
+    let chunks = 0;
+    if (file) {
+      const url = audioDataUrl(await readDataUrl(file), file);
+      const parts = [];
+      for (let i = 0; i < url.length; i += CHUNK) parts.push(url.slice(i, i + CHUNK));
+      for (let i = 0; i < parts.length; i++) {
+        progress(`Uploading ${Math.round((i / parts.length) * 100)}%`);
+        await db.doc(`audio/${id}_${i}`).set({ clipId: id, i, d: parts[i] });
+      }
+      chunks = parts.length;
+      audioCache.set(id, url);
+    }
+    await db.doc("voice/" + id).set(Object.assign({}, meta, { id, chunks, userId: me.id, name: me.name, at: Date.now() }));
+  }
+  async function deleteClip(c) {
+    for (let i = 0; i < (Number(c.chunks) || 0); i++) await db.doc(`audio/${safeKey(c.id)}_${i}`).delete();
+    await db.doc("voice/" + safeKey(c.id)).delete();
+  }
+
+  // ---------- Screens ----------
+  function renderOnboarding() {
+    screen = "onboarding"; setNav(null);
+    const input = h("input", { type: "text", maxlength: "20", placeholder: "What's your name?", required: true, autocomplete: "off" });
+    const form = h("form", {
+      onsubmit: (e) => {
+        e.preventDefault();
+        const name = input.value.trim();
+        if (!name) return;
+        me = { id: myUserId(), name };
+        try { localStorage.setItem(NAME_KEY, name); } catch {}
+        render();
+      },
+    }, input, h("button", { class: "btn", type: "submit" }, "Let's go"));
+    show(
+      header(),
+      h("div", { class: "sticker" },
+        h("div", { class: "kicker" }, "Made for you"),
+        h("div", { class: "emoji" }, "💗"),
+        h("div", { class: "text" }, "A little app just for us."),
+        h("div", { class: "foot" }, "Daily photo, songs, dares, voice notes and our countdowns.")),
+      form
+    );
+  }
+
+  function renderHome() {
+    screen = "home"; setNav("home");
+    const prompt = promptForDay(todayKey());
+    const mine = myPostToday();
+    show(
+      header(),
+      h("div", { class: "muted", style: "font-size:13px;font-weight:800;margin:-6px 0 14px" }, prettyDate()),
+      h("div", { class: "sticker" },
+        h("div", { class: "kicker" }, "Today's photo"),
+        h("div", { class: "emoji" }, prompt.e),
+        h("div", { class: "text" }, prompt.t),
+        h("div", { class: "foot" }, `${WINDOW_SECONDS} seconds · one shot`)),
+      mine
+        ? h("div", { class: "card" },
+            h("p", { class: "muted" }, `You posted at ${timeLabel(mine.at)}. The feed is open.`),
+            h("button", { class: "btn", style: "margin-top:14px", onclick: renderFeed }, "See today's photos"))
+        : h("div", { class: "card empty" },
+            h("div", { class: "big" }, "🔒"),
+            h("p", { class: "muted", style: "margin-bottom:16px" }, "Take your photo to unlock today's feed."),
+            h("button", { class: "btn", onclick: startCamera }, `Start my ${WINDOW_SECONDS}s`)),
+      storyCard(),
+      dareCard(),
+      songCard()
+    );
+  }
+
+  function storyCard() {
+    if (mode !== "shared") return null;
+    const { ch, open } = storyState();
+    if (!ch.length) return null;
+    const cur = open > 0 ? ch[open - 1] : null;
+    return h("div", { class: "card" },
+      h("div", { class: "lbl" }, "📖 Story time"),
+      cur
+        ? [h("div", { class: "big-line" }, `Chapter ${cur.n}: ${str(cur.label, 80) || "Untitled"}`),
+           h("button", { class: "btn", onclick: () => { renderVoice(); playClip(cur); window.scrollTo(0, 0); } }, "Play tonight's chapter"),
+           h("p", { class: "small" }, open < ch.length ? "The next chapter unlocks tomorrow." : "That's the newest one. More coming soon.")]
+        : h("p", { class: "muted" }, "Chapter 1 unlocks tonight."));
+  }
+
+  function dareCard() {
+    if (mode !== "shared") return null;
+    const day = localDay();
+    const done = dares.filter((d) => d.day === day);
+    const iDid = done.some((d) => d.userId === me.id);
+    return h("div", { class: "card" },
+      h("div", { class: "lbl" }, "🎯 Today's dare"),
+      h("div", { class: "big-line" }, dareForDay(day)),
+      iDid
+        ? h("p", { class: "muted" }, "Done ✓ " + (done.length > 1 ? "You both did it." : `Waiting on ${otherName()}.`))
+        : h("div", { class: "row" },
+            h("button", { class: "btn sm", onclick: async () => {
+              try { await db.doc("dares/" + safeKey(me.id)).set({ userId: me.id, name: me.name, day, at: Date.now() }); toast("Dare done 🎯"); }
+              catch { toast("Couldn't save. Try again."); }
+            } }, "I did it"),
+            h("span", { class: "sub" }, done.length ? `${str(done[0].name, 20)} already did it.` : "Nobody's done it yet.")));
+  }
+
+  function songCard() {
+    if (mode !== "shared") return null;
+    const day = localDay();
+    const today = songs.filter((s) => s.day === day);
+    const mine = today.find((s) => s.userId === me.id);
+    const theirs = today.filter((s) => s.userId !== me.id);
+    const songRow = (s, isMe) => {
+      const link = typeof s.link === "string" && s.link.startsWith("https://") ? s.link : null;
+      const why = str(s.why, 300);
+      const open = isMe || revealed.has(s.userId);
+      return h("div", { class: "item" },
+        h("div", { class: "ic" }, "🎵"),
+        h("div", { class: "body" },
+          h("div", { class: "t" }, str(s.title, 80) + (s.artist ? " — " + str(s.artist, 60) : "")),
+          h("div", { class: "sub" }, isMe ? "Your pick" : `${str(s.name, 20)}'s pick`),
+          link ? h("a", { class: "link", href: link, target: "_blank", rel: "noopener" }, "Listen") : null,
+          why
+            ? (open ? h("div", { class: "why" }, (isMe ? "Your why: " : "Why: ") + why)
+                    : h("button", { class: "btn sm ghost", style: "margin-top:8px", onclick: () => { revealed.add(s.userId); renderHome(); } }, "Guess why, then tap to reveal"))
+            : null));
+    };
+    if (mine) {
+      return h("div", { class: "card" },
+        h("div", { class: "lbl" }, "🎵 Song of the day"),
+        songRow(mine, true),
+        theirs.length ? theirs.map((s) => songRow(s, false)) : h("p", { class: "sub", style: "margin-top:8px" }, `${otherName()} hasn't picked yet.`));
+    }
+    const msg = h("span", { class: "sub" });
+    return h("div", { class: "card" },
+      h("div", { class: "lbl" }, "🎵 Song of the day"),
+      h("p", { class: "muted", style: "margin-bottom:12px" },
+        theirs.length ? `${otherName()} already picked. Drop yours to see it.` : "Pick one song for today. They have to guess why."),
+      h("form", { onsubmit: async (e) => {
+          e.preventDefault();
+          const title = (draft.sTitle || "").trim();
+          if (!title) return toast("Add a song title.");
+          let link = (draft.sLink || "").trim();
+          if (link && !link.startsWith("https://")) link = "";
+          try {
+            await db.doc("songs/" + safeKey(me.id)).set({ userId: me.id, name: me.name, day, title: title.slice(0, 80),
+              artist: (draft.sArtist || "").trim().slice(0, 60), link: link.slice(0, 300), why: (draft.sWhy || "").trim().slice(0, 300), at: Date.now() });
+            clearDraft("sTitle", "sArtist", "sLink", "sWhy");
+            toast("Song dropped 🎵");
+            renderHome();
+          } catch { toast("Couldn't save. Try again."); }
+        } },
+        fld("input", "sTitle", { type: "text", placeholder: "Song", maxlength: "80" }),
+        fld("input", "sArtist", { type: "text", placeholder: "Artist", maxlength: "60" }),
+        fld("input", "sLink", { type: "text", placeholder: "Spotify or Apple Music link (optional)", maxlength: "300", inputmode: "url" }),
+        fld("textarea", "sWhy", { placeholder: "Why this song? (hidden until they guess)", maxlength: "300" }),
+        h("button", { class: "btn", type: "submit" }, "Drop it"), msg));
+  }
+
+  // ----- Voice tab -----
+  function renderVoice() {
+    screen = "voice"; setNav("voice");
+    if (mode !== "shared") return show(header(), needLive());
+    const gn = clipsOf("goodnight"), cp = clipsOf("compliment");
+    const day = localDay();
+    const notes = clipsOf("openwhen").slice().sort((a, b) => (a.at || 0) - (b.at || 0));
+    const { ch, open } = storyState();
+    const mine = voice.filter((c) => c.userId === me.id).sort((a, b) => (b.at || 0) - (a.at || 0));
+
+    const noteRow = (c) => {
+      const locked = isYmd(c.unlockOn) && c.unlockOn > day && c.userId !== me.id;
+      return h("div", { class: "item" + (locked ? " locked" : "") },
+        h("div", { class: "ic" }, locked ? "🔒" : (c.openedAt || c.userId === me.id ? "💌" : "✨")),
+        h("div", { class: "body" },
+          h("div", { class: "t" }, str(c.label, 80) || "Open when…"),
+          h("div", { class: "sub" }, locked ? `Unlocks ${fmtDay(c.unlockOn)}` : (c.userId === me.id ? "From you" : `From ${str(c.name, 20)}`) + (c.chunks ? " · voice" : ""))),
+        locked ? null : h("button", { class: "btn sm", onclick: () => { playClip(c); window.scrollTo(0, 0); } }, "Open"));
+    };
+    const chapterRow = (c, i) => {
+      const locked = i >= open;
+      const st = storyState().start;
+      return h("div", { class: "item" + (locked ? " locked" : "") },
+        h("div", { class: "ic" }, locked ? "🔒" : "📖"),
+        h("div", { class: "body" },
+          h("div", { class: "t" }, `Chapter ${c.n}: ${str(c.label, 80) || "Untitled"}`),
+          h("div", { class: "sub" }, locked && st ? `Unlocks ${fmtDay(addDays(st, i))}` : "Unlocked")),
+        locked ? null : h("button", { class: "btn sm", onclick: () => { playClip(c); window.scrollTo(0, 0); } }, "Play"));
+    };
+
+    show(
+      header(),
+      nowCard(),
+      h("div", { class: "voice-grid" },
+        h("button", { class: "vbtn night", onclick: () => {
+          const c = randomFrom("goodnight");
+          if (!c) return toast("No goodnight clips yet.");
+          playClip(c);
+        } }, h("span", { class: "e" }, "🌙"), "Goodnight", h("span", { class: "c" }, `${gn.length} clip${gn.length === 1 ? "" : "s"}`)),
+        h("button", { class: "vbtn jar", onclick: () => {
+          const c = randomFrom("compliment");
+          if (!c) return toast("The jar is empty so far.");
+          playClip(c);
+        } }, h("span", { class: "e" }, "🍯"), "Compliment Jar", h("span", { class: "c" }, `${cp.length} inside`))),
+      h("div", { class: "card" },
+        h("div", { class: "lbl" }, "💌 Open when…"),
+        notes.length ? notes.map(noteRow) : h("p", { class: "muted" }, "No notes yet.")),
+      h("div", { class: "card" },
+        h("div", { class: "lbl" }, "📖 Story time · one chapter a day"),
+        ch.length ? ch.map(chapterRow) : h("p", { class: "muted" }, "No chapters yet.")),
+      addClipCard(ch),
+      mine.length
+        ? h("div", { class: "card" },
+            h("div", { class: "lbl" }, "Your uploads"),
+            mine.map((c) => h("div", { class: "item" },
+              h("div", { class: "ic" }, (KINDS[c.kind] || KINDS.openwhen).e),
+              h("div", { class: "body" },
+                h("div", { class: "t" }, c.kind === "story" ? `Ch ${c.n}: ${str(c.label, 60) || "Untitled"}` : (str(c.label, 60) || (KINDS[c.kind] || KINDS.openwhen).label)),
+                h("div", { class: "sub" }, (KINDS[c.kind] || KINDS.openwhen).label + (c.chunks ? " · voice" : " · text") + (c.openedAt ? " · opened" : ""))),
+              h("button", { class: "x", "aria-label": "Delete", onclick: async (e) => {
+                const b = e.currentTarget;
+                if (b.dataset.sure !== "1") { b.dataset.sure = "1"; b.textContent = "Delete?"; return; }
+                b.disabled = true;
+                try { await deleteClip(c); toast("Deleted."); } catch { toast("Couldn't delete. Try again."); b.disabled = false; }
+              } }, "✕"))))
+        : null,
+      h("p", { class: "small" }, "Record in Voice Memos, then Share → Save to Files, then pick it here.")
+    );
+  }
+
+  function addClipCard(ch) {
+    if (!draft.kind) draft.kind = "openwhen";
+    const kind = draft.kind;
+    const nextN = ch.reduce((m, c) => Math.max(m, Number(c.n) || 0), 0) + 1;
+    let file = null;
+    const status = h("p", { class: "small" });
+    const fileIn = h("input", { type: "file", class: "fld", accept: "audio/*,.m4a,.mp3,.wav,.aac,.caf" });
+    fileIn.addEventListener("change", () => { file = fileIn.files[0] || null; });
+    const kindSel = fld("select", "kind", {},
+      Object.entries(KINDS).map(([k, v]) => h("option", { value: k }, `${v.e} ${v.label}`)));
+    kindSel.value = kind;
+    kindSel.addEventListener("change", () => { draft.kind = kindSel.value; renderVoice(); });
+    const labelPh = kind === "openwhen" ? "Open when… (e.g. you miss me)" : kind === "story" ? `Chapter ${nextN} title` : "Label (optional, she won't see it)";
+    const submit = h("button", { class: "btn", type: "submit" }, "Add it");
+    return h("div", { class: "card" },
+      h("div", { class: "lbl" }, "➕ Add something"),
+      h("form", { onsubmit: async (e) => {
+          e.preventDefault();
+          const label = (draft.cLabel || "").trim();
+          const text = (draft.cText || "").trim();
+          if (kind === "openwhen" && !label) return toast("Finish the 'Open when…' line.");
+          if (!file && !text) return toast("Add a voice clip or some text.");
+          if ((kind === "goodnight" || kind === "compliment") && !file) return toast("These need a voice clip.");
+          if (file && file.size > MAX_AUDIO_BYTES) return toast("Clip's too big. Keep it under ~5 minutes.");
+          const meta = { kind, label: label.slice(0, 80), text: text.slice(0, 4000) };
+          if (kind === "openwhen" && isYmd(draft.cUnlock)) meta.unlockOn = draft.cUnlock;
+          if (kind === "story") { meta.n = nextN; if (nextN === 1) meta.startOn = localDay(); }
+          submit.disabled = true;
+          try {
+            await saveClip(meta, file, (m) => { status.textContent = m; });
+            clearDraft("cLabel", "cText", "cUnlock");
+            toast("Added 💗");
+            renderVoice();
+          } catch {
+            submit.disabled = false; status.textContent = "";
+            toast("Upload failed. Try a shorter clip.");
+          }
+        } },
+        kindSel,
+        fld("input", "cLabel", { type: "text", placeholder: labelPh, maxlength: "80" }),
+        h("label", { class: "fld-label" }, "Voice clip" + (kind === "openwhen" || kind === "story" ? " (optional if you write text)" : "")),
+        fileIn,
+        kind === "openwhen" || kind === "story" ? fld("textarea", "cText", { placeholder: "Write it out (optional)", maxlength: "4000" }) : null,
+        kind === "openwhen" ? [h("label", { class: "fld-label" }, "Locked until (optional)"), fld("input", "cUnlock", { type: "date", min: localDay() })] : null,
+        submit, status));
+  }
+
+  // ----- Us tab -----
+  function renderUs() {
+    screen = "us"; setNav("us");
+    if (mode !== "shared") return show(header(), needLive());
+    show(header(), countdownCard(), bingoCard(), scoreCard());
+  }
+
+  function countdownCard() {
+    const day = localDay();
+    const list = countdowns.filter((c) => isYmd(c.date)).sort((a, b) => {
+      const pa = a.date < day, pb = b.date < day;
+      return pa !== pb ? (pa ? 1 : -1) : (pa ? b.date.localeCompare(a.date) : a.date.localeCompare(b.date));
+    });
+    return h("div", { class: "card" },
+      h("div", { class: "lbl" }, "⏳ Countdowns"),
+      list.length ? list.map((c) => {
+        const d = daysBetween(day, c.date);
+        return h("div", { class: "item" + (d < 0 ? " locked" : "") },
+          h("div", { class: "ic" }, str(c.emoji, 4) || "💗"),
+          h("div", { class: "body" }, h("div", { class: "t" }, str(c.label, 60)), h("div", { class: "sub" }, fmtDay(c.date))),
+          h("div", { class: "days" }, d === 0 ? "Today!" : d > 0 ? [String(d), h("small", {}, d === 1 ? "day" : "days")] : [String(-d), h("small", {}, "ago")]),
+          h("button", { class: "x", "aria-label": "Delete", onclick: (e) => {
+            const b = e.currentTarget;
+            if (b.dataset.sure !== "1") { b.dataset.sure = "1"; b.textContent = "Delete?"; return; }
+            db.doc("countdowns/" + safeKey(c.id)).delete().catch(() => toast("Couldn't delete."));
+          } }, "✕"));
+      }) : h("p", { class: "muted", style: "margin-bottom:10px" }, "Nothing counting down yet."),
+      h("div", { class: "sep" }),
+      h("form", { onsubmit: async (e) => {
+          e.preventDefault();
+          const label = (draft.cdLabel || "").trim();
+          if (!label || !isYmd(draft.cdDate)) return toast("Add a name and a date.");
+          const id = newId();
+          try {
+            await db.doc("countdowns/" + id).set({ id, label: label.slice(0, 60), date: draft.cdDate, emoji: (draft.cdEmoji || "").trim().slice(0, 4), userId: me.id, at: Date.now() });
+            clearDraft("cdLabel", "cdDate", "cdEmoji");
+            toast("Countdown added ⏳");
+            renderUs();
+          } catch { toast("Couldn't save. Try again."); }
+        } },
+        h("div", { class: "row" },
+          h("div", { style: "width:70px" }, fld("input", "cdEmoji", { type: "text", placeholder: "✈️", maxlength: "4" })),
+          h("div", { class: "grow" }, fld("input", "cdLabel", { type: "text", placeholder: "Next visit, anniversary…", maxlength: "60" }))),
+        fld("input", "cdDate", { type: "date" }),
+        h("button", { class: "btn ghost", type: "submit" }, "Add countdown")));
+  }
+
+  function bingoCells() {
+    const byIdx = {};
+    for (const b of bingo) if (typeof b.i === "number") byIdx[b.i] = b;
+    return BINGO_DEFAULTS.map((t, i) => ({ i, text: str(byIdx[i] && byIdx[i].text, 40) || t, done: !!(byIdx[i] && byIdx[i].done) }));
+  }
+  function bingoLines(cells) {
+    const L = [];
+    for (let r = 0; r < 5; r++) L.push([0, 1, 2, 3, 4].map((c) => r * 5 + c));
+    for (let c = 0; c < 5; c++) L.push([0, 1, 2, 3, 4].map((r) => r * 5 + c));
+    L.push([0, 6, 12, 18, 24], [4, 8, 12, 16, 20]);
+    return L.filter((l) => l.every((i) => cells[i].done)).length;
+  }
+  function bingoCard() {
+    const cells = bingoCells();
+    const doneN = cells.filter((c) => c.done).length;
+    const lines = bingoLines(cells);
+    const save = (c, patch) => db.doc("bingo/c" + c.i).set(Object.assign({ i: c.i, text: c.text, done: c.done }, patch, { at: Date.now() }))
+      .catch(() => toast("Couldn't save. Try again."));
+    const editor = bingoEdit && bingoSel >= 0 ? (() => {
+      const c = cells[bingoSel];
+      if (draft.bText == null) draft.bText = c.text;
+      return h("form", { onsubmit: (e) => {
+          e.preventDefault();
+          const t = (draft.bText || "").trim().slice(0, 40);
+          if (!t) return;
+          save(c, { text: t }); clearDraft("bText"); bingoSel = -1; renderUs();
+        } },
+        fld("input", "bText", { type: "text", maxlength: "40", placeholder: "Date idea" }),
+        h("button", { class: "btn sm", type: "submit" }, "Save square"));
+    })() : null;
+    return h("div", { class: "card" },
+      h("div", { class: "row" },
+        h("div", { class: "grow lbl", style: "margin:0" }, "🎲 Date bingo"),
+        h("button", { class: "x", onclick: () => { bingoEdit = !bingoEdit; bingoSel = -1; clearDraft("bText"); renderUs(); } }, bingoEdit ? "Done" : "Edit")),
+      h("p", { class: "sub" }, bingoEdit ? "Tap a square to change it." : `${doneN}/25 done · ${lines} bingo${lines === 1 ? "" : "s"}. Tap a square when you've done it.`),
+      h("div", { class: "bingo" }, cells.map((c) => h("button", {
+        class: "cell" + (c.done ? " done" : "") + (bingoEdit && bingoSel === c.i ? " sel" : ""),
+        onclick: () => {
+          if (bingoEdit) { bingoSel = c.i; clearDraft("bText"); renderUs(); return; }
+          save(c, { done: !c.done });
+          if (!c.done) toast("💗 " + c.text);
+        } }, c.text))),
+      editor);
+  }
+
+  function scoreCard() {
+    const meName = str(me.name, 20), them = otherName();
+    let a = 0, b = 0;
+    const iWon = (s) => s.winnerId === me.id || (s.winnerId === "other" && s.userId !== me.id);
+    for (const s of scores) { if (iWon(s)) a++; else if (s.winnerId) b++; }
+    const recent = scores.slice().sort((x, y) => (y.at || 0) - (x.at || 0)).slice(0, 8);
+    const log = (winnerId, winnerName) => async () => {
+      const what = (draft.scWhat || "").trim();
+      if (!what) return toast("What was the argument about?");
+      const id = newId();
+      try {
+        await db.doc("scores/" + id).set({ id, what: what.slice(0, 80), winnerId, winnerName: winnerName.slice(0, 20), userId: me.id, at: Date.now() });
+        clearDraft("scWhat");
+        toast(`Point to ${winnerName}.`);
+        renderUs();
+      } catch { toast("Couldn't save. Try again."); }
+    };
+    return h("div", { class: "card" },
+      h("div", { class: "lbl" }, "⚖️ Who's right"),
+      h("div", { class: "score" },
+        h("div", { class: a > b ? "lead" : "" }, h("div", { class: "n" }, String(a)), h("div", { class: "who" }, meName)),
+        h("div", { class: b > a ? "lead" : "" }, h("div", { class: "n" }, String(b)), h("div", { class: "who" }, them))),
+      fld("input", "scWhat", { type: "text", placeholder: "What was it about?", maxlength: "80" }),
+      h("div", { class: "row" },
+        h("button", { class: "btn sm grow", onclick: log(me.id, me.name) }, `${meName} was right`),
+        h("button", { class: "btn sm ghost grow", onclick: log("other", them) }, `${them} was right`)),
+      recent.length ? h("div", { style: "margin-top:12px" }, recent.map((s) => h("div", { class: "item" },
+        h("div", { class: "ic" }, "🏆"),
+        h("div", { class: "body" }, h("div", { class: "t" }, str(s.what, 80)),
+          h("div", { class: "sub" }, `${iWon(s) ? meName : them} won · ${new Date(s.at).toLocaleDateString([], { month: "short", day: "numeric" })}`)),
+        h("button", { class: "x", "aria-label": "Delete", onclick: (e) => {
+          const bt = e.currentTarget;
+          if (bt.dataset.sure !== "1") { bt.dataset.sure = "1"; bt.textContent = "Delete?"; return; }
+          db.doc("scores/" + safeKey(s.id)).delete().catch(() => toast("Couldn't delete."));
+        } }, "✕")))) : null);
+  }
+
+  // ----- Notes tab -----
+  const SEED_NOTES = [
+    { id: "day1208", day: "Dec 8", text: "my day was good baby girl 🥰 i woke up and had a croissant from a cafe 🥐☕ then went to the library where me and my friend took a nap 😴😴 and then when we woke up there was a entire class happening 😭😭 like a whole lecture just going on around us lol then we went to our friends dorm then went to my econ lecture 📈 then went to his calc lecture then went home and had dinner 🍝 then went to go study till 830 📚 and i was thinking about my bunny the whole time 🐰🥺 i miss you so much princess 🥰👍❤️❤️❤️🥺🥺🥺😕" },
+    { id: "m01", img: "moments/m01.jpg", text: "this is me when i dont get to see you baby 😕😕 literally pouting till i get to hug my good bunny again 🐰🥺❤️" },
+    { id: "m06", img: "moments/m06.jpg", text: "found a beach 🌊 thought about you the whole time bunny 🐰 wish you were here holding my hand 🥺🫶❤️" },
+    { id: "m03", img: "moments/m03.jpg", text: "me and the boys made burgers 🍔🍔 lowkey getting good at cooking so i can make you dinner one day baby girl 👨‍🍳🥺 you get the first one always ❤️" },
+    { id: "m09", img: "moments/m09.jpg", text: "sitting by the water with the boys 🌊🪑 there was one chair missing and it was yours baby 🥺 next time ur coming ❤️" },
+    { id: "m08", img: "moments/m08.jpg", text: "gameday 💜💛 we were so loud lol 📣 but ur still my favorite thing to cheer for princess 👑❤️" },
+    { id: "m10", img: "moments/m10.jpg", text: "got coffee ☕ next one is for two bunny my treat 🥰🐰" },
+    { id: "m05", img: "moments/m05.jpg", text: "sunset with the boys 🌅 so pretty but not as pretty as you princess 🥰 every sunset i think about you fr ❤️" },
+    { id: "m04", img: "moments/m04.jpg", text: "the lights at this were insane 😭🎶 i kept thinking my little girl would love this 🥺 im taking you to one i promise 🐰❤️❤️" },
+    { id: "m02", img: "moments/m02.jpg", text: "this show was crazy 🔥🔥 but honestly id rather be standing next to you princess 👑 next time ur coming with me no excuses 🥰❤️" },
+    { id: "m11", img: "moments/m11.jpg", text: "my professional pic lol 👔😂 im only smiling like that bc i was thinking about you good girl 🥰❤️❤️" },
+  ];
+  function shrinkPhoto(file) {
+    return new Promise((res, rej) => {
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        const w = Math.min(720, img.naturalWidth), hgt = Math.round(img.naturalHeight * (w / img.naturalWidth));
+        const c = document.createElement("canvas"); c.width = w; c.height = hgt;
+        c.getContext("2d").drawImage(img, 0, 0, w, hgt);
+        URL.revokeObjectURL(url);
+        res(c.toDataURL("image/jpeg", 0.72));
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); rej(new Error("bad image")); };
+      img.src = url;
+    });
+  }
+  let notesFilter = "all";
+  const isMilesPost = (n) => /^miles/i.test(str(n.name, 30).trim());
+  function renderNotes() {
+    screen = "notes"; setNav("notes");
+    const live = moments.slice().filter((m) => m && m.id && (!m.img || isPhotoUrl(m.img))).sort((a, b) => (b.at || 0) - (a.at || 0));
+    const milesN = SEED_NOTES.length + live.filter(isMilesPost).length;
+    const skyeN = live.filter((n) => !isMilesPost(n)).length;
+    const noteEl = (n, isSeed) => h("div", { class: "note" + (n.img ? "" : " text-only") + (!isSeed && !isMilesPost(n) ? " skye" : "") },
+      n.img ? h("img", { src: n.img, alt: "", loading: "lazy" }) : null,
+      h("div", { class: "txt" }, str(n.text, 2000)),
+      h("div", { class: "who" },
+        h("span", {}, isSeed ? "from miles 💌" + (n.day ? " · " + n.day : "") : `from ${str(n.name, 20).toLowerCase() || "them"} 💌 · ${new Date(n.at).toLocaleDateString([], { month: "short", day: "numeric" })}`),
+        !isSeed && n.userId === me.id ? h("button", { class: "x", "aria-label": "Delete", onclick: (e) => {
+          const b = e.currentTarget;
+          if (b.dataset.sure !== "1") { b.dataset.sure = "1"; b.textContent = "Delete?"; return; }
+          db.doc("moments/" + safeKey(n.id)).delete().catch(() => toast("Couldn't delete."));
+        } }, "✕") : null));
+    let photo = null;
+    const fileIn = h("input", { type: "file", class: "fld", accept: "image/*" });
+    fileIn.addEventListener("change", () => { photo = fileIn.files[0] || null; });
+    const submit = h("button", { class: "btn", type: "submit" }, "Post note");
+    const addForm = mode === "shared" ? h("div", { class: "card" },
+      h("div", { class: "lbl" }, "➕ Leave a note"),
+      h("form", { onsubmit: async (e) => {
+          e.preventDefault();
+          const text = (draft.nText || "").trim();
+          if (!text) return toast("Write something first.");
+          submit.disabled = true;
+          try {
+            const img = photo ? await shrinkPhoto(photo) : null;
+            const id = newId();
+            const doc = { id, text: text.slice(0, 2000), userId: me.id, name: me.name, at: Date.now() };
+            if (img) doc.img = img;
+            await db.doc("moments/" + id).set(doc);
+            clearDraft("nText");
+            toast("Note posted 💌");
+            renderNotes();
+          } catch { submit.disabled = false; toast("Couldn't post. Try a smaller photo."); }
+        } },
+        fld("textarea", "nText", { placeholder: "write something sweet…", maxlength: "2000" }),
+        h("label", { class: "fld-label" }, "Photo (optional)"),
+        fileIn, submit)) : null;
+    show(
+      header(),
+      h("h2", { style: "margin-bottom:4px" }, "skye & miles 💌"),
+      h("p", { class: "muted", style: "margin-bottom:16px" }, "little pieces of our days, for each other 🐰"),
+      h("div", { class: "seg" },
+        [["all", "Both"], ["miles", `Miles · ${milesN}`], ["skye", `Skye · ${skyeN}`]].map(([k, t]) =>
+          h("button", { class: notesFilter === k ? "on" : "", onclick: () => { notesFilter = k; renderNotes(); } }, t))),
+      addForm,
+      h("div", {},
+        notesFilter !== "miles" ? live.filter((n) => notesFilter === "all" || !isMilesPost(n)).map((n) => noteEl(n, false)) : live.filter(isMilesPost).map((n) => noteEl(n, false)),
+        notesFilter !== "skye" ? SEED_NOTES.map((n) => noteEl(n, true)) : null,
+        notesFilter === "skye" && !skyeN ? h("div", { class: "card empty" }, h("div", { class: "big" }, "🐰"), h("p", { class: "muted" }, "nothing from skye yet")) : null));
+  }
+
+  // ---------- Camera (unchanged) ----------
+  function toJpeg(src, sw, sh) {
+    const ratio = 3 / 4;
+    let cw = sw, ch = sh;
+    if (sw / sh > ratio) cw = sh * ratio; else ch = sw / ratio;
     const canvas = document.createElement("canvas");
-    canvas.width = outW; canvas.height = outH;
-    const ctx = canvas.getContext("2d");
-    if (facing === "user") { ctx.translate(outW, 0); ctx.scale(-1, 1); } // selfie: save it the way you saw it
-    ctx.drawImage(video, (vw - sw) / 2, (vh - sh) / 2, sw, sh, 0, 0, outW, outH);
+    canvas.width = IMG_WIDTH; canvas.height = Math.round(IMG_WIDTH / ratio);
+    canvas.getContext("2d").drawImage(src, (sw - cw) / 2, (sh - ch) / 2, cw, ch, 0, 0, canvas.width, canvas.height);
     return canvas.toDataURL("image/jpeg", 0.72);
   }
 
-  shutter.addEventListener("click", async () => {
-    if (captured || !video.videoWidth) return;
-    const elapsed = (Date.now() - openedAt) / 1000;
-    if (elapsed > WINDOW_SECONDS) return;
-    captured = true;
-    clearInterval(tick);
-    let torch = false;
-    if (flashOn) {
-      if (facing === "user") {            // Snapchat-style front flash: light up the screen
-        whiteout.classList.add("on");
-        await wait(280);
-      } else {                            // back camera: real torch where the phone allows it
-        const track = stream && stream.getVideoTracks()[0];
-        try { await track.applyConstraints({ advanced: [{ torch: true }] }); torch = true; await wait(350); } catch {}
+  async function startCamera() {
+    screen = "camera"; setNav(null);
+    windowOpenedAt = Date.now();
+    let captured = null;
+    let facing = "user";
+    let live = false;
+    let pickerOpen = false;
+    const p = promptForDay(todayKey());
+
+    const video = h("video", { autoplay: true, playsinline: true, muted: true, class: "hidden" });
+    video.muted = true;
+    const idle = h("div", { class: "idle" },
+      h("div", { class: "e" }, p.e),
+      h("p", {}, "Hit the button and your camera opens. One shot, no retakes."));
+    const flash = h("div", { class: "flash" });
+    const timerEl = h("span", { class: "timer-pill" }, String(WINDOW_SECONDS));
+    const flipBtn = h("button", { class: "round", "aria-label": "Switch camera" }, "⇆");
+    const hint = h("div", { class: "hint" }, "Selfie camera");
+    const shutter = h("button", { class: "shutter", "aria-label": "Take photo" });
+    const fileInput = h("input", { type: "file", accept: "image/*", capture: "user", class: "hidden" });
+
+    show(h("div", { class: "cam" },
+      h("div", { class: "view" }, video, idle, flash),
+      h("div", { class: "top" }, timerEl, flipBtn),
+      h("div", { class: "cap" }, p.t),
+      h("div", { class: "bottom" }, shutter, hint, fileInput)));
+
+    const tick = setInterval(() => {
+      const left = WINDOW_SECONDS - Math.floor((Date.now() - windowOpenedAt) / 1000);
+      timerEl.textContent = String(Math.max(0, left));
+      timerEl.classList.toggle("urgent", left <= 10);
+      if (!captured && (pickerOpen ? left <= -20 : left <= 0)) {
+        clearInterval(tick);
+        stopStream();
+        toast("Time's up. Better luck tomorrow.");
+        render();
+      }
+    }, 250);
+
+    async function openLive() {
+      if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) return;
+      try {
+        stopStream();
+        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: facing }, audio: false });
+        if (screen !== "camera" || captured) { stopStream(); return; }
+        video.srcObject = stream;
+        video.classList.remove("hidden");
+        idle.classList.add("hidden");
+        try { await video.play(); } catch {}
+        live = true;
+      } catch {
+        live = false;
       }
     }
-    const dataUrl = grabFrame();
-    whiteout.classList.remove("on");
-    if (torch) { try { await stream.getVideoTracks()[0].applyConstraints({ advanced: [{ torch: false }] }); } catch {} }
-    stopStream();
-    flash.classList.add("go");
-    setTimeout(() => renderReview(dataUrl, elapsed), 300);
-  });
+    openLive();
 
-  openStream();
-}
+    flipBtn.addEventListener("click", () => {
+      facing = facing === "user" ? "environment" : "user";
+      fileInput.setAttribute("capture", facing);
+      hint.textContent = facing === "user" ? "Selfie camera" : "Back camera";
+      if (live) openLive();
+    });
 
-function renderReview(dataUrl, elapsed) {
-  screen = "review"; setNav(null);
-  const elapsedSec = Math.min(WINDOW_SECONDS, Math.round(elapsed));
-  const postBtn = h("button", { class: "btn" }, "Post it");
-  postBtn.addEventListener("click", async () => {
-    if (myPostToday()) { toast("You already posted today."); return renderFeed(); }
-    postBtn.disabled = true;
-    postBtn.textContent = "Posting…";
-    const p = { userId: me.id, name: me.name, day: curKey(), at: Date.now(), elapsed: elapsedSec, img: dataUrl };
-    try {
-      await writePost(p);
-      if (mode === "shared" && !posts.some((x) => x.userId === p.userId && x.day === p.day)) posts = posts.concat(p);
-      toast("Posted. Feed unlocked!");
-      renderFeed();
-    } catch (err) {
-      console.error(err);
-      postBtn.disabled = false;
-      postBtn.textContent = "Post it";
-      toast("Couldn't post. Check your connection and try again.");
+    function takeFromDataUrl(dataUrl, elapsed) {
+      captured = dataUrl;
+      clearInterval(tick);
+      stopStream();
+      flash.classList.add("go");
+      setTimeout(() => renderReview(dataUrl, elapsed), 350);
     }
-  });
-  show(h("div", { class: "review" },
-    h("img", { src: dataUrl, alt: "Your photo" }),
-    h("div", { class: "bar" },
-      h("p", { class: "small" }, `Taken in ${elapsedSec}s. Post it, or it's gone for today.`),
+
+    shutter.addEventListener("click", () => {
+      if (captured) return;
+      const elapsed = (Date.now() - windowOpenedAt) / 1000;
+      if (elapsed > WINDOW_SECONDS) return;
+      if (live && video.videoWidth) {
+        takeFromDataUrl(toJpeg(video, video.videoWidth, video.videoHeight), elapsed);
+      } else {
+        pickerOpen = true;
+        fileInput.value = "";
+        fileInput.click();
+      }
+    });
+
+    fileInput.addEventListener("cancel", () => { pickerOpen = false; });
+    fileInput.addEventListener("change", (e) => {
+      pickerOpen = false;
+      const f = e.target.files[0];
+      if (!f || captured || screen !== "camera") return;
+      const now = Date.now();
+      const shotAt = f.lastModified >= windowOpenedAt && f.lastModified <= now ? f.lastModified : now;
+      const elapsed = (shotAt - windowOpenedAt) / 1000;
+      if (elapsed > WINDOW_SECONDS) {
+        clearInterval(tick);
+        toast("Too slow. Better luck tomorrow.");
+        return render();
+      }
+      const url = URL.createObjectURL(f);
+      const img = new Image();
+      img.onload = () => {
+        takeFromDataUrl(toJpeg(img, img.naturalWidth, img.naturalHeight), elapsed);
+        URL.revokeObjectURL(url);
+      };
+      img.onerror = () => toast("Couldn't read that photo. Try again.");
+      img.src = url;
+    });
+  }
+
+  function renderReview(dataUrl, elapsed) {
+    screen = "review"; setNav(null);
+    const elapsedSec = Math.min(WINDOW_SECONDS, Math.round(elapsed));
+    const postBtn = h("button", { class: "btn" }, "Post it");
+    postBtn.addEventListener("click", async () => {
+      if (myPostToday()) { toast("You already posted today."); return renderFeed(); }
+      postBtn.disabled = true;
+      postBtn.textContent = "Posting…";
+      const p = { userId: me.id, name: me.name, day: todayKey(), at: Date.now(), elapsed: elapsedSec, img: dataUrl };
+      try {
+        await writePost(p);
+        toast("Posted. Feed unlocked!");
+        renderFeed();
+      } catch {
+        postBtn.disabled = false;
+        postBtn.textContent = "Post it";
+        toast("Couldn't post. Check your connection and try again.");
+      }
+    });
+    show(
+      header(),
+      h("div", { class: "frame" }, h("img", { src: dataUrl, alt: "Your photo" })),
+      h("p", { class: "small", style: "margin:14px 0" }, `Taken in ${elapsedSec}s. Post it, or it's gone for today.`),
       postBtn,
-      h("button", { class: "btn ghost", onclick: () => { toast("Discarded. No second chances."); render(); } }, "Discard"))));
-}
+      h("button", { class: "btn ghost", style: "margin-top:12px", onclick: () => { toast("Discarded. No second chances."); render(); } }, "Discard")
+    );
+  }
 
-function renderFeed() {
-  if (!myPostToday()) { toast("Post your photo first."); return render(); }
-  screen = "feed"; setNav("feed");
-  const counts = {};
-  for (const c of todayCrowns()) counts[c.postId] = (counts[c.postId] || 0) + 1;
-  const mine = myCrownToday();
-  const list = todayPosts().sort((a, b) => (counts[b.userId] || 0) - (counts[a.userId] || 0) || b.at - a.at);
-  const p = promptFor(curKey());
+  function renderFeed() {
+    if (!myPostToday()) { toast("Post your photo first."); return renderHome(); }
+    screen = "feed"; setNav("feed");
+    const counts = {};
+    for (const c of todayCrowns()) counts[c.postId] = (counts[c.postId] || 0) + 1;
+    const mine = myCrownToday();
+    const list = todayPosts().sort((a, b) => (counts[b.userId] || 0) - (counts[a.userId] || 0) || b.at - a.at);
+    const p = promptForDay(todayKey());
 
-  const cards = list.map((post) => {
-    const isMe = post.userId === me.id;
-    const crowned = mine && mine.postId === post.userId;
-    const img = isPhotoUrl(post.img) ? h("img", { src: post.img, alt: "", loading: "lazy" }) : h("div", { class: "empty muted" }, "Photo unavailable");
-    const n = counts[post.userId] || 0;
-    return h("article", { class: "post" },
-      h("div", { class: "img" }, img,
-        h("div", { class: "over" },
-          h("span", { class: "glass" }, `${timeLabel(post.at)} · ${post.elapsed}s`),
-          n > 0 ? h("span", { class: "glass" }, `👑 ${n}`) : null)),
-      h("div", { class: "meta" },
+    const cards = list.map((post) => {
+      const isMe = post.userId === me.id;
+      const crowned = mine && mine.postId === post.userId;
+      const img = isPhotoUrl(post.img)
+        ? h("img", { src: post.img, alt: "" })
+        : h("div", { class: "empty muted" }, "Photo unavailable");
+      const n = counts[post.userId] || 0;
+      return h("article", { class: "post" },
+        h("div", { class: "img" }, img,
+          h("div", { class: "over" },
+            h("span", { class: "glass" }, `${timeLabel(post.at)} · ${post.elapsed}s`),
+            n > 0 ? h("span", { class: "glass" }, `👑 ${n}`) : null)),
+        h("div", { class: "meta" },
+          h("div", {},
+            h("div", { class: "name" }, str(post.name, 20)),
+            isMe ? h("div", { class: "you" }, "YOU") : h("div", { class: "sub" }, "posted today")),
+          isMe
+            ? h("span", { class: "sub" }, "")
+            : h("button", { class: "crown " + (crowned ? "on" : ""), onclick: () => toggleCrown(post) }, crowned ? "👑 Crowned" : "Crown this")));
+    });
+
+    show(
+      header(),
+      h("div", { class: "feed-head" },
         h("div", {},
-          h("div", { class: "name" }, post.name),
-          isMe ? h("div", { class: "you" }, "YOU") : h("div", { class: "sub" }, "posted today")),
-        isMe ? null : h("button", { class: "crown " + (crowned ? "on" : ""), onclick: () => toggleCrown(post) }, crowned ? "👑 Crowned" : "Crown this")));
-  });
-
-  show(
-    header(),
-    h("div", { class: "feed-head" },
-      h("h2", {}, "Today's photos"),
-      h("p", { class: "muted", style: "margin-top:4px" }, p.e + " " + p.t)),
-    list.length <= 1 ? h("div", { class: "card empty" }, h("div", { class: "big" }, "🫥"), h("p", { class: "muted" }, "No one else has posted yet.")) : null,
-    ...cards,
-    h("p", { class: "small" }, "One crown per round. Most crowns float to the top."),
-    h("button", { class: "btn ghost", style: "margin-top:8px", onclick: confirmNewRound }, "New prompt for everyone")
-  );
-}
-
-function confirmNewRound() {
-  const box = h("div", { class: "confirm" });
-  const close = () => box.remove();
-  const go = h("button", { class: "btn" }, "New prompt");
-  go.addEventListener("click", async () => {
-    go.disabled = true;
-    try { await newRound(); close(); toast("New prompt! Old photos are in Memories."); renderHome(); }
-    catch (err) { console.error(err); go.disabled = false; toast("Couldn't start a new round. Try again."); }
-  });
-  box.append(h("div", { class: "card" },
-    h("h2", {}, "Start a new round?"),
-    h("p", { class: "muted", style: "margin-top:8px" }, "Everyone gets a fresh prompt and a new 60 seconds. This round's photos move to Memories."),
-    h("div", { class: "row" }, h("button", { class: "btn ghost", onclick: close }, "Cancel"), go)));
-  box.addEventListener("click", (e) => { if (e.target === box) close(); });
-  document.body.append(box);
-}
-
-function renderMemories() {
-  screen = "memories"; setNav("memories");
-  const cur = curKey();
-  const groups = {};
-  for (const p of posts) {
-    if (!p || p.day === cur || !isPhotoUrl(p.img)) continue;
-    (groups[p.day] = groups[p.day] || []).push(p);
+          h("h2", {}, "Today's photos"),
+          h("p", { class: "muted", style: "margin-top:4px" }, p.e + " " + p.t))),
+      mode === "connecting" ? h("p", { class: "muted" }, "Loading today's photos…") : null,
+      list.length === 0 && mode !== "connecting" ? h("div", { class: "card empty" }, h("div", { class: "big" }, "🫥"), h("p", { class: "muted" }, "No one else has posted yet.")) : null,
+      ...cards,
+      h("p", { class: "small" }, "One crown per day.")
+    );
   }
-  const crownCount = {};
-  for (const c of crowns) { const k = c.day + "|" + c.postId; crownCount[k] = (crownCount[k] || 0) + 1; }
-  const latest = (k) => Math.max(...groups[k].map((p) => p.at));
-  const keys = Object.keys(groups).sort((a, b) => latest(b) - latest(a));
-  const rounds = keys.map((k) => {
-    const pr = promptFor(k);
-    const cc = (p) => crownCount[k + "|" + p.userId] || 0;
-    const items = groups[k].sort((a, b) => cc(b) - cc(a) || a.at - b.at);
-    const top = Math.max(0, ...items.map(cc));
-    return h("section", { class: "mem-round" },
-      h("div", { class: "mem-head" },
-        h("div", { class: "mem-date" }, roundLabel(k)),
-        h("div", { class: "mem-prompt" }, pr.e + " " + pr.t)),
-      h("div", { class: "mem-grid" }, items.map((p) =>
-        h("div", { class: "mem-item" },
-          h("img", { src: p.img, alt: "", loading: "lazy" }),
-          h("span", { class: "glass" }, p.name),
-          top > 0 && cc(p) === top ? h("span", { class: "glass win" }, `👑 ${cc(p)}`) : null))));
-  });
-  show(
-    header(),
-    h("h2", { style: "margin-bottom:16px" }, "Memories"),
-    ...(rounds.length ? rounds : [h("div", { class: "card empty" }, h("div", { class: "big" }, "📼"), h("p", { class: "muted" }, "Past rounds show up here."))])
-  );
-}
 
-async function toggleCrown(post) {
-  const mine = myCrownToday();
-  try {
-    if (mine && mine.postId === post.userId) await removeCrown(me.id);
-    else await writeCrown({ userId: me.id, day: curKey(), postId: post.userId });
-    if (mode === "local") renderFeed();
-  } catch {
-    toast("Couldn't save your crown. Try again.");
+  async function toggleCrown(post) {
+    const mine = myCrownToday();
+    try {
+      if (mine && mine.postId === post.userId) await removeCrown(me.id);
+      else await writeCrown({ userId: me.id, day: todayKey(), postId: post.userId });
+      if (mode === "local") renderFeed();
+    } catch {
+      toast("Couldn't save your crown. Try again.");
+    }
   }
-}
 
-function stopStream() {
-  if (stream) { stream.getTracks().forEach((t) => t.stop()); stream = null; }
-}
-document.addEventListener("visibilitychange", () => {
-  if (document.hidden && screen === "camera") stopStream();
-});
-
-function render() {
-  stopStream();
-  if (!me) {
-    const name = lsGet(NAME_KEY);
-    if (name) me = { id: myUserId(), name };
+  function stopStream() {
+    if (stream) { stream.getTracks().forEach((t) => t.stop()); stream = null; }
   }
-  if (!me) return renderOnboarding();
-  renderHome();
-}
 
-render();
-connect();
+  function render() {
+    stopStream();
+    if (!me) {
+      const name = (() => { try { return localStorage.getItem(NAME_KEY); } catch { return null; } })();
+      if (name) me = { id: myUserId(), name };
+    }
+    if (!me) return renderOnboarding();
+    if (window.__mmUserId && me.id !== window.__mmUserId) me.id = window.__mmUserId;
+    renderHome();
+  }
+
+  render();
+  connect().then(() => { if (screen === "home") renderHome(); });
+})();
 </script>
 </body>
 </html>
