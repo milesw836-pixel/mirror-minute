@@ -1229,7 +1229,7 @@ const FIREBASE_CONFIG = {
       const url = URL.createObjectURL(f);
       const img = new Image();
       img.onload = () => {
-        takeFromDataUrl(toJpeg(img, img.naturalWidth, img.naturalHeight), elapsed);
+        takeFromDataUrl(toJpeg(img, img.naturalWidth, img.naturalHeight, facing === "user"), elapsed);
         URL.revokeObjectURL(url);
       };
       img.onerror = () => toast("Couldn't read that photo. Try again.");
