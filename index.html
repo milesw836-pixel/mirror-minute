@@ -174,7 +174,7 @@
 
   .cam { position: fixed; inset: 0; background: #000; z-index: 4; display: flex; flex-direction: column; color: #fff; }
   .cam .view { position: absolute; inset: 0; overflow: hidden; background: radial-gradient(120% 80% at 50% 20%, #2a1240, #000); }
-  .cam .view video { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .cam .view video { width: 100%; height: 100%; object-fit: cover; display: block; } .cam .view video.mirror { transform: scaleX(-1); }
   .cam .idle { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px; text-align: center; }
   .cam .idle .e { font-size: 84px; line-height: 1; }
   .cam .idle p { font-size: 15px; font-weight: 700; opacity: .8; max-width: 280px; line-height: 1.45; }
@@ -1119,13 +1119,13 @@ const FIREBASE_CONFIG = {
   }
 
   // ---------- Camera (unchanged) ----------
-  function toJpeg(src, sw, sh) {
+  function toJpeg(src, sw, sh, mirror) {
     const ratio = 3 / 4;
     let cw = sw, ch = sh;
     if (sw / sh > ratio) cw = sh * ratio; else ch = sw / ratio;
     const canvas = document.createElement("canvas");
     canvas.width = IMG_WIDTH; canvas.height = Math.round(IMG_WIDTH / ratio);
-    canvas.getContext("2d").drawImage(src, (sw - cw) / 2, (sh - ch) / 2, cw, ch, 0, 0, canvas.width, canvas.height);
+    (() => { const c2 = canvas.getContext("2d"); if (mirror) { c2.translate(canvas.width, 0); c2.scale(-1, 1); } return c2; })().drawImage(src, (sw - cw) / 2, (sh - ch) / 2, cw, ch, 0, 0, canvas.width, canvas.height);
     return canvas.toDataURL("image/jpeg", 0.72);
   }
 
@@ -1174,7 +1174,7 @@ const FIREBASE_CONFIG = {
         stopStream();
         stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: facing }, audio: false });
         if (screen !== "camera" || captured) { stopStream(); return; }
-        video.srcObject = stream;
+        video.srcObject = stream; video.classList.toggle("mirror", facing === "user");
         video.classList.remove("hidden");
         idle.classList.add("hidden");
         try { await video.play(); } catch {}
@@ -1205,7 +1205,7 @@ const FIREBASE_CONFIG = {
       const elapsed = (Date.now() - windowOpenedAt) / 1000;
       if (elapsed > WINDOW_SECONDS) return;
       if (live && video.videoWidth) {
-        takeFromDataUrl(toJpeg(video, video.videoWidth, video.videoHeight), elapsed);
+        takeFromDataUrl(toJpeg(video, video.videoWidth, video.videoHeight, facing === "user"), elapsed);
       } else {
         pickerOpen = true;
         fileInput.value = "";
