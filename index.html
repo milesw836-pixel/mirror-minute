@@ -339,7 +339,7 @@ const FIREBASE_CONFIG = {
     clearTimeout(toast._t);
     toast._t = setTimeout(() => toastEl.classList.remove("show"), 2400);
   }
-  function show(...nodes) { screenEl.replaceChildren(...nodes); }
+  function show(...nodes) { screenEl.replaceChildren(...nodes.flat().filter((n) => n != null && n !== false)); }
 
   // Form fields remember what was typed across live refreshes.
   const draft = {};
