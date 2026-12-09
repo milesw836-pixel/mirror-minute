@@ -694,7 +694,7 @@ function renderMemories() {
   show(
     header(),
     h("h2", { style: "margin-bottom:16px" }, "Memories"),
-    rounds.length ? rounds : h("div", { class: "card empty" }, h("div", { class: "big" }, "📼"), h("p", { class: "muted" }, "Past rounds show up here."))
+    ...(rounds.length ? rounds : [h("div", { class: "card empty" }, h("div", { class: "big" }, "📼"), h("p", { class: "muted" }, "Past rounds show up here."))])
   );
 }
 
