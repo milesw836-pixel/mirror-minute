@@ -131,6 +131,18 @@
   .empty { text-align: center; padding: 40px 10px; }
   .empty .big { font-size: 54px; margin-bottom: 8px; }
   .hidden { display: none !important; }
+  .mem-round { margin-bottom: 26px; }
+  .mem-head { margin-bottom: 10px; }
+  .mem-date { font-size: 12px; font-weight: 900; letter-spacing: .4px; color: var(--yellow); }
+  .mem-prompt { font-size: 16px; font-weight: 800; line-height: 1.3; margin-top: 4px; }
+  .mem-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .mem-item { position: relative; border-radius: 18px; overflow: hidden; background: #000; border: 1px solid var(--line); }
+  .mem-item img { width: 100%; aspect-ratio: 9/16; object-fit: cover; display: block; }
+  .mem-item .glass { position: absolute; left: 8px; bottom: 8px; font-size: 12px; padding: 5px 10px; }
+  .mem-item .win { left: auto; bottom: auto; right: 8px; top: 8px; }
+  .confirm { position: fixed; inset: 0; z-index: 40; background: rgba(0,0,0,.6); display: grid; place-items: center; padding: 20px; }
+  .confirm .card { max-width: 360px; width: 100%; background: #1d0b2e; }
+  .confirm .row { display: flex; gap: 10px; margin-top: 16px; }
 </style>
 </head>
 <body>
@@ -138,6 +150,7 @@
 <nav class="nav hidden" id="nav">
   <button data-go="home">Today</button>
   <button data-go="feed">Feed</button>
+  <button data-go="memories">Memories</button>
 </nav>
 <div class="toast" id="toast"></div>
 
@@ -247,9 +260,18 @@ const todayKey = () => {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 };
 const STEP = 7;
-function promptForDay(day) {
+// A round key is the day ("2026-12-08"), or the day plus a round number ("2026-12-08~1") after a reset.
+function promptFor(key) {
+  const [day, r] = String(key).split("~");
   const days = Math.floor(Date.parse(day + "T00:00:00Z") / 86400000);
-  return PROMPTS[((days * STEP) % PROMPTS.length + PROMPTS.length) % PROMPTS.length];
+  const i = days * STEP + (Number(r) || 0) * 11;
+  return PROMPTS[((i % PROMPTS.length) + PROMPTS.length) % PROMPTS.length];
+}
+function roundLabel(key) {
+  const [day, r] = String(key).split("~");
+  const d = new Date(day + "T12:00:00");
+  const date = d.toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" });
+  return Number(r) ? `${date} · round ${Number(r) + 1}` : date;
 }
 const safeKey = (s) => String(s).replace(/[^A-Za-z0-9_-]/g, "_");
 const timeLabel = (ts) => new Date(ts).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
@@ -268,7 +290,11 @@ let crowns = [];
 let screen = "boot";
 let stream = null;
 let unsub = [];
+let meta = { day: "", round: 0 };   // shared: which round today is on
+const curRound = () => (meta.day === todayKey() ? Number(meta.round) || 0 : 0);
+const curKey = () => (curRound() > 0 ? `${todayKey()}~${curRound()}` : todayKey());
 let local = (() => { try { return JSON.parse(lsGet(LOCAL_KEY)) || { posts: [], crowns: [] }; } catch { return { posts: [], crowns: [] }; } })();
+if (local.meta) meta = local.meta;
 function saveLocal() { lsSet(LOCAL_KEY, JSON.stringify(local)); }
 function myUserId() {
   let id = lsGet(ID_KEY);
@@ -293,20 +319,29 @@ async function connect() {
     refreshIfVisible();
   }
 }
-let listeningDay = null;
+let listening = false;
 function listenToday() {
-  if (mode !== "shared") return;
-  const day = todayKey();
-  if (listeningDay === day) return;
-  listeningDay = day;
-  unsub.forEach((u) => u()); unsub = [];
+  if (mode !== "shared" || listening) return;
+  listening = true;
   const { db, api } = fs;
-  unsub.push(api.onSnapshot(api.query(api.collection(db, "posts"), api.where("day", "==", day)), (snap) => {
+  unsub.push(api.onSnapshot(api.collection(db, "posts"), (snap) => {
     posts = snap.docs.map((d) => d.data()).filter(Boolean); refreshIfVisible();
   }));
-  unsub.push(api.onSnapshot(api.query(api.collection(db, "crowns"), api.where("day", "==", day)), (snap) => {
+  unsub.push(api.onSnapshot(api.collection(db, "crowns"), (snap) => {
     crowns = snap.docs.map((d) => d.data()).filter(Boolean); refreshIfVisible();
   }));
+  unsub.push(api.onSnapshot(api.doc(db, "meta", "today"), (snap) => {
+    const d = snap.exists() ? snap.data() : null;
+    const before = curKey();
+    meta = d && typeof d.day === "string" ? { day: d.day, round: Number(d.round) || 0 } : { day: "", round: 0 };
+    if (curKey() !== before && screen === "feed") return renderHome();
+    refreshIfVisible();
+  }));
+}
+async function newRound() {
+  const next = { day: todayKey(), round: curRound() + 1 };
+  if (mode === "shared") await fs.api.setDoc(fs.api.doc(fs.db, "meta", "today"), next);
+  else { meta = next; local.meta = next; saveLocal(); }
 }
 const docId = (userId, day) => safeKey(day + "_" + userId);
 async function writePost(p) {
@@ -320,15 +355,15 @@ async function writeCrown(c) {
   crowns = local.crowns; saveLocal();
 }
 async function removeCrown(userId) {
-  const day = todayKey();
+  const day = curKey();
   if (mode === "shared") return fs.api.deleteDoc(fs.api.doc(fs.db, "crowns", docId(userId, day)));
   local.crowns = local.crowns.filter((x) => !(x.userId === userId && x.day === day));
   crowns = local.crowns; saveLocal();
 }
 
 // ---------- Derived ----------
-const todayPosts = () => posts.filter((p) => p.day === todayKey());
-const todayCrowns = () => crowns.filter((c) => c.day === todayKey());
+const todayPosts = () => posts.filter((p) => p.day === curKey());
+const todayCrowns = () => crowns.filter((c) => c.day === curKey());
 const myPostToday = () => todayPosts().find((p) => p.userId === me.id);
 const myCrownToday = () => todayCrowns().find((c) => c.userId === me.id);
 
@@ -336,6 +371,7 @@ function refreshIfVisible() {
   if (screen === "onboarding") { const c = screenEl.querySelector(".brand"); if (c) c.replaceWith(header()); }
   else if (screen === "home") renderHome();
   else if (screen === "feed") renderFeed();
+  else if (screen === "memories") renderMemories();
 }
 function setNav(active) {
   if (!active) { navEl.classList.add("hidden"); return; }
@@ -345,7 +381,9 @@ function setNav(active) {
 navEl.addEventListener("click", (e) => {
   const b = e.target.closest("button[data-go]");
   if (!b) return;
-  if (b.dataset.go === "feed") renderFeed(); else renderHome();
+  if (b.dataset.go === "feed") renderFeed();
+  else if (b.dataset.go === "memories") renderMemories();
+  else renderHome();
 });
 function header() {
   const chip = mode === "shared" ? h("span", { class: "chip live" }, "● LIVE")
@@ -384,14 +422,14 @@ function renderOnboarding() {
 function renderHome() {
   screen = "home"; setNav("home");
   listenToday();
-  const prompt = promptForDay(todayKey());
+  const prompt = promptFor(curKey());
   const mine = myPostToday();
   const count = mode === "connecting" ? "Loading today's posts…" : `${todayPosts().length} posted today`;
   show(
     header(),
     h("div", { class: "muted", style: "font-size:13px;font-weight:800;margin:-6px 0 14px" }, prettyDate()),
     h("div", { class: "sticker" },
-      h("div", { class: "kicker" }, "Today's prompt"),
+      h("div", { class: "kicker" }, curRound() ? `Today's prompt · round ${curRound() + 1}` : "Today's prompt"),
       h("div", { class: "emoji" }, prompt.e),
       h("div", { class: "text" }, prompt.t),
       h("div", { class: "foot" }, `${WINDOW_SECONDS} seconds · one shot`)),
@@ -414,7 +452,7 @@ async function startCamera() {
   let captured = false;
   let facing = "user";
   let flashOn = lsGet(FLASH_KEY) === "1";
-  const p = promptForDay(todayKey());
+  const p = promptFor(curKey());
 
   const video = h("video", { autoplay: true, playsinline: true, muted: true });
   video.muted = true; video.playsInline = true;
@@ -550,7 +588,7 @@ function renderReview(dataUrl, elapsed) {
     if (myPostToday()) { toast("You already posted today."); return renderFeed(); }
     postBtn.disabled = true;
     postBtn.textContent = "Posting…";
-    const p = { userId: me.id, name: me.name, day: todayKey(), at: Date.now(), elapsed: elapsedSec, img: dataUrl };
+    const p = { userId: me.id, name: me.name, day: curKey(), at: Date.now(), elapsed: elapsedSec, img: dataUrl };
     try {
       await writePost(p);
       if (mode === "shared" && !posts.some((x) => x.userId === p.userId && x.day === p.day)) posts = posts.concat(p);
@@ -578,7 +616,7 @@ function renderFeed() {
   for (const c of todayCrowns()) counts[c.postId] = (counts[c.postId] || 0) + 1;
   const mine = myCrownToday();
   const list = todayPosts().sort((a, b) => (counts[b.userId] || 0) - (counts[a.userId] || 0) || b.at - a.at);
-  const p = promptForDay(todayKey());
+  const p = promptFor(curKey());
 
   const cards = list.map((post) => {
     const isMe = post.userId === me.id;
@@ -604,7 +642,59 @@ function renderFeed() {
       h("p", { class: "muted", style: "margin-top:4px" }, p.e + " " + p.t)),
     list.length <= 1 ? h("div", { class: "card empty" }, h("div", { class: "big" }, "🫥"), h("p", { class: "muted" }, "No one else has posted yet.")) : null,
     ...cards,
-    h("p", { class: "small" }, "One crown per day. Most crowns float to the top.")
+    h("p", { class: "small" }, "One crown per round. Most crowns float to the top."),
+    h("button", { class: "btn ghost", style: "margin-top:8px", onclick: confirmNewRound }, "New prompt for everyone")
+  );
+}
+
+function confirmNewRound() {
+  const box = h("div", { class: "confirm" });
+  const close = () => box.remove();
+  const go = h("button", { class: "btn" }, "New prompt");
+  go.addEventListener("click", async () => {
+    go.disabled = true;
+    try { await newRound(); close(); toast("New prompt! Old photos are in Memories."); renderHome(); }
+    catch (err) { console.error(err); go.disabled = false; toast("Couldn't start a new round. Try again."); }
+  });
+  box.append(h("div", { class: "card" },
+    h("h2", {}, "Start a new round?"),
+    h("p", { class: "muted", style: "margin-top:8px" }, "Everyone gets a fresh prompt and a new 60 seconds. This round's photos move to Memories."),
+    h("div", { class: "row" }, h("button", { class: "btn ghost", onclick: close }, "Cancel"), go)));
+  box.addEventListener("click", (e) => { if (e.target === box) close(); });
+  document.body.append(box);
+}
+
+function renderMemories() {
+  screen = "memories"; setNav("memories");
+  const cur = curKey();
+  const groups = {};
+  for (const p of posts) {
+    if (!p || p.day === cur || !isPhotoUrl(p.img)) continue;
+    (groups[p.day] = groups[p.day] || []).push(p);
+  }
+  const crownCount = {};
+  for (const c of crowns) { const k = c.day + "|" + c.postId; crownCount[k] = (crownCount[k] || 0) + 1; }
+  const latest = (k) => Math.max(...groups[k].map((p) => p.at));
+  const keys = Object.keys(groups).sort((a, b) => latest(b) - latest(a));
+  const rounds = keys.map((k) => {
+    const pr = promptFor(k);
+    const cc = (p) => crownCount[k + "|" + p.userId] || 0;
+    const items = groups[k].sort((a, b) => cc(b) - cc(a) || a.at - b.at);
+    const top = Math.max(0, ...items.map(cc));
+    return h("section", { class: "mem-round" },
+      h("div", { class: "mem-head" },
+        h("div", { class: "mem-date" }, roundLabel(k)),
+        h("div", { class: "mem-prompt" }, pr.e + " " + pr.t)),
+      h("div", { class: "mem-grid" }, items.map((p) =>
+        h("div", { class: "mem-item" },
+          h("img", { src: p.img, alt: "", loading: "lazy" }),
+          h("span", { class: "glass" }, p.name),
+          top > 0 && cc(p) === top ? h("span", { class: "glass win" }, `👑 ${cc(p)}`) : null))));
+  });
+  show(
+    header(),
+    h("h2", { style: "margin-bottom:16px" }, "Memories"),
+    rounds.length ? rounds : h("div", { class: "card empty" }, h("div", { class: "big" }, "📼"), h("p", { class: "muted" }, "Past rounds show up here."))
   );
 }
 
@@ -612,7 +702,7 @@ async function toggleCrown(post) {
   const mine = myCrownToday();
   try {
     if (mine && mine.postId === post.userId) await removeCrown(me.id);
-    else await writeCrown({ userId: me.id, day: todayKey(), postId: post.userId });
+    else await writeCrown({ userId: me.id, day: curKey(), postId: post.userId });
     if (mode === "local") renderFeed();
   } catch {
     toast("Couldn't save your crown. Try again.");
