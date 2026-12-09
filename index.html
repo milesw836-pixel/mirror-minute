@@ -66,6 +66,7 @@
   /* ---------- Full-screen camera ---------- */
   .cam { position: fixed; inset: 0; background: #000; z-index: 10; color: #fff; overflow: hidden; touch-action: manipulation; }
   .cam video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+  .cam video.selfie { transform: scaleX(-1); }
   .cam .top { position: absolute; z-index: 3; left: 0; right: 0; top: 0; display: flex; justify-content: space-between; align-items: flex-start;
     padding: calc(env(safe-area-inset-top) + 12px) 14px 0; }
   .cam .side { display: flex; flex-direction: column; gap: 12px; }
@@ -332,7 +333,8 @@ const myPostToday = () => todayPosts().find((p) => p.userId === me.id);
 const myCrownToday = () => todayCrowns().find((c) => c.userId === me.id);
 
 function refreshIfVisible() {
-  if (screen === "home") renderHome();
+  if (screen === "onboarding") { const c = screenEl.querySelector(".brand"); if (c) c.replaceWith(header()); }
+  else if (screen === "home") renderHome();
   else if (screen === "feed") renderFeed();
 }
 function setNav(active) {
@@ -461,6 +463,7 @@ async function startCamera() {
       });
       if (screen !== "camera" || captured) { s.getTracks().forEach((t) => t.stop()); return; }
       stream = s;
+      video.classList.toggle("selfie", facing === "user");
       video.srcObject = s;
       try { await video.play(); } catch {}
       shutter.disabled = false;
@@ -496,7 +499,7 @@ async function startCamera() {
     lsSet(FLASH_KEY, flashOn ? "1" : "0");
   });
 
-  // Grab exactly what's on screen, never mirrored.
+  // Grab exactly what's on screen (selfies mirrored, like Snapchat).
   function grabFrame() {
     const vw = video.videoWidth, vh = video.videoHeight;
     const cw = cam.clientWidth, ch = cam.clientHeight;
@@ -506,7 +509,9 @@ async function startCamera() {
     const outH = Math.round(outW * ch / cw);
     const canvas = document.createElement("canvas");
     canvas.width = outW; canvas.height = outH;
-    canvas.getContext("2d").drawImage(video, (vw - sw) / 2, (vh - sh) / 2, sw, sh, 0, 0, outW, outH);
+    const ctx = canvas.getContext("2d");
+    if (facing === "user") { ctx.translate(outW, 0); ctx.scale(-1, 1); } // selfie: save it the way you saw it
+    ctx.drawImage(video, (vw - sw) / 2, (vh - sh) / 2, sw, sh, 0, 0, outW, outH);
     return canvas.toDataURL("image/jpeg", 0.72);
   }
 
