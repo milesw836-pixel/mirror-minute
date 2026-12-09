@@ -983,7 +983,7 @@ const FIREBASE_CONFIG = {
     })() : null;
     return h("div", { class: "card" },
       h("div", { class: "row" },
-        h("div", { class: "grow lbl", style: "margin:0" }, "🌶️ Spicy bingo"),
+        h("div", { class: "grow lbl", style: "margin:0" }, "🌶️ Sus bingo"),
         h("button", { class: "x", onclick: () => { bingoEdit = !bingoEdit; bingoSel = -1; clearDraft("bText"); renderUs(); } }, bingoEdit ? "Done" : "Edit")),
       h("p", { class: "sub" }, bingoEdit ? "Tap a square to change it." : `${doneN}/25 done · ${lines} bingo${lines === 1 ? "" : "s"}. Tap a square when you've done it.`),
       h("div", { class: "bingo" }, cells.map((c) => h("button", {
